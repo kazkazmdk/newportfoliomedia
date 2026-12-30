@@ -1,0 +1,53 @@
+@font-face{font-family:Fredoka;src:url("/signatures/Fredoka.woff2") format("woff2");font-weight:300 700;font-display:swap}
+.edition-fixcode{--paper:#fff4cd;--ink:#071844;--action:#0025cd;--on:#fff;--round:.7em;--logo:14vw}
+.repair{position:relative;min-height:max(62.5vw,660px);background:#ffe58f;font-weight:700}
+.repair-art{position:absolute;inset:0;background:url('/signatures/fixcode.webp') center/100% 100%}
+.repair-edit{padding-left:2vw;border-left:1px solid}
+.repair-copy{position:relative;margin:6.1vw 0 0 var(--pad);width:35vw}
+.repair-copy h1{font:700 7.24vw/.82 Fredoka,sans-serif;letter-spacing:-.055em;color:#0027c8;margin:1.5vw 0 1.9vw;text-wrap:balance}
+.repair-copy p{font-size:max(20px,2vw);max-width:16em;text-wrap:balance}
+.repair-choices{display:flex;gap:.8vw;margin:2.6vw 0 1.45vw;font:650 max(17px,1.8vw)/1.2 Fredoka,sans-serif}
+.repair-choices button{padding:.68em 1.1em}
+.repair-choices button+button{background:#fffaed;color:var(--ink)}
+.repair-point{position:absolute;top:56%;left:55.5%;transform:translate(-50%,-50%);color:var(--action);font-size:max(28px,2.7vw);text-shadow:0 0 4px white}
+.repair .repair-point:active{transform:translate(-50%,-50%) scale(.96)}
+.repair-point[data-step="0"]{left:44%;top:20%}
+.repair-point[data-step="2"]{left:81%;top:45%}
+.repair-point>span:first-child{position:absolute;bottom:80%;left:87%;font:bold italic 1em Georgia,serif;display:flex;flex-direction:column;align-items:flex-end}
+.repair-point span:first-child .ed-icon{margin-right:45%}
+.repair-point>.ed-icon{color:white;filter:drop-shadow(0 1px 3px #001491)}
+.repair-nav{margin:2.55vw var(--pad) 0;position:relative;display:flex;gap:1.5vw;font:650 max(16px,1.5vw) Fredoka,sans-serif}
+.repair-nav button[aria-current]{text-decoration:underline 4px #0025cd;text-underline-offset:.45em}
+.repair-nav button>span:first-child{display:block;width:max(75px,8.35vw);aspect-ratio:1;margin:auto;background:url('/signatures/steps.webp') 0 center/300% auto}
+@media(min-width:741px) and (max-width:1050px){
+  .repair{min-height:620px}.repair-copy{width:37vw}.repair-nav{margin-top:5vw}
+}
+@media(max-width:740px){
+  .edition-fixcode{--logo:131px}
+  .repair{min-height:0;padding-bottom:32px}
+  .repair-edit{order:3;flex:0 0 100%;padding:0;border:none}
+  .repair-art{position:relative;height:65vw;background-size:123% auto;background-position:right center;background-repeat:no-repeat}
+  .repair-point{left:45.25%;top:57%}.repair-point[data-step="0"]{left:31%;top:14%}
+  .repair-copy{width:auto;margin:10px var(--pad)}
+  .repair-copy h1{font-size:clamp(39px,10.6vw,65px);line-height:.98;margin:8px 0 15px}
+  .repair-copy p{font-size:20px}
+  .repair-choices{margin:20px 0 12px;gap:10px}
+  .repair-choices button{flex:1;padding:.8em .4em}
+  .repair-nav{justify-content:space-around}
+}
+
+.repair-copy .mg-link{display:flex;width:fit-content;margin-top:.7em;color:var(--action)}
+.repair-copy:focus{outline:none}
+@media (min-width:1021px){.repair-copy .mg-link{display:none}}
+.repair-edit span{text-decoration:underline;font-size:.81em}
+.repair-copy small{display:block;font:600 clamp(13px,1vw,18px)/1.32 sans-serif;max-width:31em;margin-top:1em}
+.repair-edit{gap:.42em}
+@media(max-width:420px){.repair .repair-edit{font-size:clamp(13px,4.2vw,17px)}}
+
+@media(max-width:740px){.repair-point[data-step="0"]>span:first-child{display:none}.repair-point[data-step="0"]{left:31%;top:15%}}
+
+.fc-reperes{display:grid;grid-template-columns: minmax(0,1.15fr) repeat(2,minmax(0,1fr));align-items:center;padding:clamp(30px,5vw,102px) var(--pad);gap:2vw;background:#ffe38b}
+.fc-reperes figure{position:relative;overflow:hidden;border-radius:1em;aspect-ratio:1.03}
+.fc-reperes h2{font:700 clamp(32px,3.6vw,86px)/1 Fredoka,sans-serif;letter-spacing:-.04em;color:#0025cd}
+.fc-reperes p{font-size:clamp(16px,1.25vw,24px);margin-top:1em;line-height:1.44}
+@media(max-width:850px){.fc-reperes{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 10px}.fc-reperes>div{grid-column:span 2}.fc-reperes figure{aspect-ratio:.86}.fc-reperes .ph-legend{font-size:13px;letter-spacing:-.01em;gap:2px}}

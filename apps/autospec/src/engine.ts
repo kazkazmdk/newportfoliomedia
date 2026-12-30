@@ -33,7 +33,9 @@ export function kmUntilNextInterval(km: number, interval: number): number {
 
 export function kmUntilNextFromLast(currentKm: number, lastKm: number, interval: number): number | null {
   if (!Number.isFinite(currentKm) || !Number.isFinite(lastKm) || lastKm > currentKm) return null;
-  return kmUntilNextInterval(currentKm - lastKm, interval);
+  if (lastKm < 0 || !Number.isFinite(interval) || interval <= 0) return null;
+  // A missed service stays due until the driver reports a new service.
+  return Math.max(0,lastKm + interval - currentKm);
 }
 
 export function scheduledIntervalCopy(kmLeft: number) {

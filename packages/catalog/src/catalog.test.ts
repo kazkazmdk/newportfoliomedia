@@ -34,7 +34,7 @@ describe("PageQualityGate", () => {
       distinct_reason: "samsung-washer-4c",
       verified_fact_count: 10,
       decision_relation_count: 8,
-    });
+    }, new Date("2026-09-15T00:00:00Z"));
     expect(ok.score).toBeGreaterThanOrEqual(80);
     expect(ok.index_state).toBe("INDEXABLE");
     expect(ok.why.toLowerCase()).not.toContain("score 82");
@@ -184,8 +184,9 @@ describe("ChargeMatch", () => {
 describe("TripCost", () => {
   it("makes car cheaper per person as travellers increase on Paris-Lyon", () => {
     const route = getRoute("paris", "lyon")!;
-    const one = compareRoute(route, 1);
-    const four = compareRoute(route, 4);
+    const snapshot = new Date("2026-09-15T00:00:00Z");
+    const one = compareRoute(route, 1, false, snapshot);
+    const four = compareRoute(route, 4, false, snapshot);
     const car1 = one.modes.find((m) => m.mode === "car")!;
     const car4 = four.modes.find((m) => m.mode === "car")!;
     expect(car4.per_person_cash).toBeLessThan(car1.per_person_cash);
@@ -200,6 +201,7 @@ describe("TripCost", () => {
     expect(car4.stale).toBe(false);
     const expired = compareRoute(route, 4, false, new Date("2026-11-01T00:00:00.000Z"));
     expect(expired.modes.find((m) => m.mode === "train")!.stale).toBe(true);
+    expect(expired.modes.find((m) => m.mode === "car")!.stale).toBe(true);
   });
 
   it("sanitizes travellers query values to 1–6", () => {

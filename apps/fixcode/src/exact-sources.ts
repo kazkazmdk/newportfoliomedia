@@ -14,14 +14,15 @@ function exactOem(input: {
   table?: string;
   page?: string;
   publication_date?: string;
+  checked?: string;
 }): ProvenanceRecord {
   return provenance({
     source_id: `${input.brand.toLowerCase()}-oem-exact:${input.code.toLowerCase()}`,
     source_type: "MANUFACTURER",
     source_name: input.title,
     source_url: input.url,
-    retrieved_at: RETRIEVED,
-    verified_at: VERIFIED,
+    retrieved_at: input.checked ?? RETRIEVED,
+    verified_at: input.checked ?? VERIFIED,
     confidence: 92,
     raw_value: `${input.code} ${input.meaning}`,
     normalized_value: input.meaning,
@@ -80,6 +81,11 @@ const EXACT: Record<string, ProvenanceRecord> = {
   "samsung:washer:3c": exactOem({ brand: "Samsung", code: "3C", meaning: "Motor error", ...SAMSUNG_WASHER_TABLE }),
   "samsung:washer:8c": exactOem({ brand: "Samsung", code: "8C", meaning: "MEMS / vibration sensor", ...SAMSUNG_WASHER_TABLE }),
   "samsung:washer:ue": exactOem({ brand: "Samsung", code: "UE", meaning: "Unbalanced load", ...SAMSUNG_WASHER_TABLE }),
+  "samsung:washer:8e": exactOem({brand:"Samsung",code:"8E",meaning:"Current error.", ...SAMSUNG_WASHER_TABLE, checked:"2026-12-27T00:00:00.000Z"}),
+  "samsung:washer:uc": exactOem({brand:"Samsung",code:"UC",meaning:"Fluctuation in the supply voltage.", ...SAMSUNG_WASHER_TABLE, checked:"2026-12-27T00:00:00.000Z"}),
+  "samsung:washer:ae": exactOem({brand:"Samsung",code:"AE",meaning:"Signal communication error.", ...SAMSUNG_WASHER_TABLE, checked:"2026-12-27T00:00:00.000Z"}),
+  "samsung:washer:e2": exactOem({brand:"Samsung",code:"E2",meaning:"Water drainage issue.", ...SAMSUNG_WASHER_TABLE, checked:"2026-12-27T00:00:00.000Z"}),
+  "samsung:washer:e7": exactOem({brand:"Samsung",code:"E7",meaning:"Water level sensor issue.", ...SAMSUNG_WASHER_TABLE, checked:"2026-12-27T00:00:00.000Z"}),
   "samsung:washer:ub": exactOem({ brand: "Samsung", code: "Ub", meaning: "Unbalanced load", ...SAMSUNG_WASHER_TABLE }),
   "samsung:washer:he": exactOem({ brand: "Samsung", code: "HE", meaning: "Water temperature issue", ...SAMSUNG_WASHER_TABLE }),
   "samsung:washer:hc": exactOem({ brand: "Samsung", code: "HC", meaning: "Water temperature issue", ...SAMSUNG_WASHER_TABLE }),

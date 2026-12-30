@@ -4,6 +4,10 @@ import { assessDemand, demandSatisfiesIndex, type DemandEvidence, type SerpObser
 import { buildCatalog } from "@penta/catalog";
 import { globalNoindex } from "@penta/publishing-core";
 
+function evaluateAtSnapshot(input: PageQualityInput) {
+  return evaluatePageQuality(input, new Date("2026-09-15T00:00:00Z"));
+}
+
 const rich: PageQualityInput = {
   site: "fixcode",
   family: "error-code",
@@ -61,14 +65,20 @@ const strongSerp: SerpObservation = {
 const prelaunchEvidence: DemandEvidence[] = [ev({ source: "AUTOCOMPLETE", query: "samsung washer 4c" })];
 
 describe("Truth × demand V2.1", () => {
+  it("expired search observations cannot authorize publication", () => {
+    const expired = evaluatePageQuality({...rich, demand_evidence_v2:prelaunchEvidence, serp_observations:[strongSerp]},new Date("2027-09-15T00:00:00Z"));
+    expect(expired.index_state).not.toBe("INDEXABLE");
+    expect(expired.seo_validation).toBe("NONE");
+  });
+
   it("editorial-only cannot index", () => {
-    const result = evaluatePageQuality(rich);
+    const result = evaluateAtSnapshot(rich);
     expect(result.index_state).toBe("SEO_CANDIDATE");
     expect(result.seo_validation).toBe("NONE");
   });
 
   it("high demand cannot override a failed truth gate", () => {
-    const result = evaluatePageQuality({
+    const result = evaluateAtSnapshot({
       ...rich,
       invented_data: true,
       demand_evidence_v2: prelaunchEvidence,
@@ -79,13 +89,13 @@ describe("Truth × demand V2.1", () => {
   });
 
   it("high truth + no demand = SEO_CANDIDATE", () => {
-    const result = evaluatePageQuality(rich);
+    const result = evaluateAtSnapshot(rich);
     expect(result.index_state).toBe("SEO_CANDIDATE");
     expect(result.seo_validation).toBe("NONE");
   });
 
   it("high truth + prelaunch demand = INDEXABLE/PRELAUNCH without GSC", () => {
-    const result = evaluatePageQuality({
+    const result = evaluateAtSnapshot({
       ...rich,
       demand_evidence_v2: prelaunchEvidence,
       serp_observations: [strongSerp],
@@ -96,7 +106,7 @@ describe("Truth × demand V2.1", () => {
   });
 
   it("zero GSC before launch does not block a valid prelaunch candidate", () => {
-    const result = evaluatePageQuality({
+    const result = evaluateAtSnapshot({
       ...rich,
       search_demand: { seed_research: 10 },
       demand_evidence_v2: prelaunchEvidence,
@@ -107,13 +117,13 @@ describe("Truth × demand V2.1", () => {
   });
 
   it("postlaunch GSC can upgrade validation", () => {
-    const pre = evaluatePageQuality({
+    const pre = evaluateAtSnapshot({
       ...rich,
       demand_evidence_v2: prelaunchEvidence,
       serp_observations: [strongSerp],
     });
     expect(pre.seo_validation).toBe("PRELAUNCH");
-    const post = evaluatePageQuality({
+    const post = evaluateAtSnapshot({
       ...rich,
       demand_evidence_v2: [
         ...prelaunchEvidence,
@@ -133,13 +143,13 @@ describe("Truth × demand V2.1", () => {
   });
 
   it("losing demand validation does not corrupt the truth state", () => {
-    const withDemand = evaluatePageQuality({
+    const withDemand = evaluateAtSnapshot({
       ...rich,
       demand_evidence_v2: prelaunchEvidence,
       serp_observations: [strongSerp],
     });
     expect(withDemand.index_state).toBe("INDEXABLE");
-    const without = evaluatePageQuality(rich);
+    const without = evaluateAtSnapshot(rich);
     expect(without.index_state).toBe("SEO_CANDIDATE");
     expect(without.blockers.filter((b) => b.startsWith("HARD:")).length).toBe(
       withDemand.blockers.filter((b) => b.startsWith("HARD:")).length,
@@ -148,7 +158,7 @@ describe("Truth × demand V2.1", () => {
   });
 
   it("TripCost heuristic fares stay SEO_CANDIDATE even with strong demand", () => {
-    const result = evaluatePageQuality({
+    const result = evaluateAtSnapshot({
       ...rich,
       site: "tripcost",
       family: "route-car-vs-train",
@@ -169,7 +179,7 @@ describe("Truth × demand V2.1", () => {
   });
 
   it("AutoSpec more-specific SERP than known scope is REVIEW_REQUIRED", () => {
-    const result = evaluatePageQuality({
+    const result = evaluateAtSnapshot({
       ...rich,
       site: "autospec",
       family: "oil-capacity",

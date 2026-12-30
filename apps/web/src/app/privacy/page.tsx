@@ -1,49 +1,14 @@
-import Link from "next/link";
 import { LegalShell } from "@/components/legal-shell";
 
-export default function PrivacyPage() {
-  return (
-    <LegalShell eyebrow="Privacy notice" title="What stays on your device, and what reaches us">
-      <section>
-        <h2>Current product state</h2>
-        <p>
-          Penta currently has no account system and no advertising tracker. Inputs sent to the five calculation APIs
-          are used to return the requested result; this release does not persist those request bodies in an application
-          database. Feedback controls currently update the interface only and do not submit the text to a server.
-        </p>
-      </section>
-      <section>
-        <h2>Information you may enter</h2>
-        <p>
-          Depending on the product, you may enter an appliance code, vehicle identity and mileage, destination,
-          travel assumptions, or device and charger models. Do not enter names, contact details, registration
-          documents, photographs of other people, or any information you are not entitled to use.
-        </p>
-      </section>
-      <section>
-        <h2>Cookies and analytics</h2>
-        <p>
-          One essential consent cookie records your privacy choices. Optional analytics and preference categories are
-          off by default. No optional analytics provider is active unless it is configured and you opt in. See the{" "}
-          <Link href="/cookies">cookie notice</Link> for names, purposes and retention.
-        </p>
-      </section>
-      <section>
-        <h2>Hosting and technical logs</h2>
-        <p>
-          Hosting infrastructure may process IP addresses, request paths, timestamps and browser information in
-          security and delivery logs. These logs are controlled by the hosting provider and are not used here to build
-          advertising profiles.
-        </p>
-      </section>
-      <section>
-        <h2>Your controls</h2>
-        <p>
-          You can reject or withdraw optional consent at any time through “Cookie settings” in every product footer.
-          Clearing site data removes the consent record and any future preference storage. This pre-launch release
-          intentionally does not claim a legal operator or support address that has not yet been supplied.
-        </p>
-      </section>
-    </LegalShell>
-  );
+export default function InfoPage() {
+  return <LegalShell eyebrow="Penta · Démonstration" title="Confidentialité">
+    <section><h2>Données saisies</h2><p>Les sélections peuvent apparaître dans les adresses des pages et dans l’historique de votre navigateur. Les widgets transmettent les paramètres du calcul au serveur. Utilisez des données fictives pour les essais.</p></section>
+    <section><h2>Enregistrements sur cet appareil</h2><p>Lorsque vous choisissez de garder un relevé, un véhicule, une valise, un branchement ou un trajet, le site garde les douze dernières sélections dans le stockage local du navigateur. Les photos et les mensurations en sont exclues. Les notes de dépannage restent sur cet appareil. Sur un appareil partagé, ouvrez la liste en haut de page et supprimez vos enregistrements avant de partir.</p></section>
+    <section><h2>Relevés partagés sur FixCode et ChargeMatch</h2><p>Un relevé enregistré reste privé dans ce navigateur jusqu’à votre accord explicite. Pour contribuer, le site transmet le mois, le montant réellement payé en euros ou la puissance calculée, la fiche et le type de réparation ou de branchement, ainsi qu’un code aléatoire permettant le retrait. Le serveur stocke une empreinte de ce code. Ne joignez ni facture, ni coordonnées, ni photo. Les résultats portent sur trois contributions au moins et restent déclaratifs. Les relevés partagés sont exclus des calculs au bout de 365 jours puis purgés au prochain cycle de nettoyage.</p><p>Pour retirer une contribution, revenez sur la même fiche avec le même type d’intervention ou de branchement, depuis ce navigateur. Utilisez le bouton de retrait avant d’effacer les données du site. L’effacement local seul ne rappelle pas un envoi déjà effectué. Cloudflare traite le trafic et limite la fréquence des envois. Aucune adresse IP n’est enregistrée dans la table des contributions.</p></section>
+    <section><h2>Carnet, dressing et alertes</h2><p>Le carnet de bord, les photos à plat explicitement enregistrées dans le dressing et les seuils de carburant sont stockés sur cet appareil jusqu’à leur suppression. Supprimez les interventions depuis le carnet, les vêtements depuis le dressing et les alertes sur le trajet concerné. Sur TripCost, la ville et la destination sont envoyées au serveur pour consulter les tarifs. Les prix de référence sont actualisés sur Cloudflare. Le navigateur compare le seuil lorsque la fiche est ouverte.</p></section>
+    <section><h2>Photos et brouillons</h2><p>La photo choisie pour lire un code reste dans le navigateur. Les brouillons et remarques de la démo Cloudflare sont conservés sur cet appareil jusqu’à leur remplacement ou à la suppression des données du site. Aucun destinataire commercial ne les reçoit.</p></section>
+    <section><h2>Essayage WearThere</h2><p>La cabine repère sur votre appareil les contours de vos photos en pied pour estimer vos tours de poitrine, de taille et de hanches. Seule la photo de face est nécessaire si vous entrez vos tours à la main. Le profil et les repères restent sur l’appareil. La vue 3D facultative utilise les deux photos, les mesures validées et les éventuelles photos de vêtements sur cet appareil, sans les envoyer. Pour un essayage photo par IA, après votre accord, WearThere transmet à Cloudflare Workers AI une copie réduite sans métadonnées de votre photo de face, votre stature, vos trois tours validés, la tenue choisie et les éventuelles photos des vêtements sélectionnés. Ces données servent à simuler la tenue sur votre photo. Cloudflare traite les images pour répondre à la demande. Consultez ses <a href="https://developers.cloudflare.com/workers-ai/platform/data-usage/" target="_blank" rel="noopener noreferrer">conditions de traitement et exceptions</a>.</p><p>WearThere ne conserve aucune photo sur le serveur. Seul un compteur limite les essais. Les pièces enregistrées dans le dressing se suppriment séparément. Effacez les images de la page avec « Effacer mes photos » ou quittez-la. Cela ne supprime pas les fichiers de votre appareil et ne rappelle pas un envoi déjà effectué. La valise fonctionne aussi sans photo.</p></section>
+    <section><h2>Connexions externes</h2><p>L’hébergeur peut traiter les informations techniques nécessaires à la livraison des pages et à leur sécurité, dont l’adresse IP. Les cartes et prévisions peuvent solliciter des services tiers et leur transmettre les coordonnées des villes concernées.</p></section>
+    <section><h2>Gérer les données</h2><p>Le menu Cookies permet de modifier votre choix. Pour supprimer les brouillons, effacez les données du site dans les paramètres de votre navigateur.</p></section>
+  </LegalShell>;
 }

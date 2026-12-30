@@ -78,5 +78,9 @@ export function playgroundCurl(site: SiteId, surface: B2BSurface) {
   const route = ENGINE_ROUTES[site];
   const story = productStory(site);
   if (surface !== "developers" && surface !== "api" && surface !== "docs") return undefined;
-  return `curl -s ${route.path} \\\n  -H "Authorization: Bearer penta_local_${site}_…" \\\n  -H "Content-Type: application/json" \\\n  -d '${JSON.stringify(story.sample)}'`;
+  return `fetch("${route.path.replace("/v1/","/")}", {
+  method: "POST",
+  headers: {"Content-Type": "application/json"},
+  body: JSON.stringify(${JSON.stringify(story.sample,null,2)})
+}).then(r => r.json()).then(console.log)`;
 }

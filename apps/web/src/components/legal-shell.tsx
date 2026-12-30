@@ -3,7 +3,7 @@ import Link from "next/link";
 export function LegalShell({
   eyebrow,
   title,
-  updated = "17 September 2026",
+  updated = "17 septembre 2026",
   children,
 }: {
   eyebrow: string;
@@ -15,21 +15,21 @@ export function LegalShell({
     <div className="legal-page">
       <header className="legal-header">
         <Link href="/" className="legal-brand">Penta</Link>
-        <nav aria-label="Legal navigation">
-          <Link href="/privacy">Privacy</Link>
+        <nav aria-label="Informations légales">
+          <Link href="/privacy">Confidentialité</Link>
           <Link href="/cookies">Cookies</Link>
-          <Link href="/terms">Terms</Link>
+          <Link href="/terms">Conditions</Link>
         </nav>
       </header>
       <main className="legal-main">
         <p className="legal-eyebrow">{eyebrow}</p>
         <h1>{title}</h1>
-        <p className="legal-updated">Last updated {updated}</p>
+        <p className="legal-updated">Dernière mise à jour le {updated}</p>
         <div className="legal-content">{children}</div>
       </main>
       <footer className="legal-footer">
-        <p>© 2026 Penta · Independent decision support</p>
-        <nav aria-label="Products">
+        <p>© 2026 Penta · Outils d’aide à la décision</p>
+        <nav aria-label="Produits">
           <Link href="/fixcode">FixCode</Link>
           <Link href="/autospec">AutoSpec</Link>
           <Link href="/wearthere">WearThere</Link>

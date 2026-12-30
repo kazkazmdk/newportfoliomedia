@@ -119,7 +119,7 @@ export type CableProfile = {
 };
 
 export const CORE_DEVICES: DeviceProfile[] = [
-  { id: "dev:iphone-16", name: "iPhone 16", slug: "iphone-16", brand: "Apple", connector: "USB-C", min_watts: 5, max_watts: 25, pd_version: "PD 3.0", pps: false, notes: "USB-C PD. Fast charge needs a capable USB-C charger and cable.", demand: 96, tag: "MANUFACTURER_VERIFIED" },
+  { id: "dev:iphone-16", name: "iPhone 16", slug: "iphone-16", brand: "Apple", connector: "USB-C", min_watts: 5, max_watts: 20, pd_version: "PD 3.0", pps: false, notes: "USB-C comparison target based on Apple’s 20 W fast-charge adapter. Actual peak input is unspecified. The 25 W MagSafe rating is wireless.", demand: 96, tag: "PROTOCOL_INFERRED" },
   { id: "dev:iphone-15", name: "iPhone 15", slug: "iphone-15", brand: "Apple", connector: "USB-C", min_watts: 5, max_watts: 20, pd_version: "PD 3.0", notes: "USB-C PD up to about 20W with a suitable brick.", demand: 90, tag: "MANUFACTURER_VERIFIED" },
   { id: "dev:mba-m3-13", name: "MacBook Air 13-inch (M3)", slug: "macbook-air-13-m3", brand: "Apple", connector: "USB-C", min_watts: 30, max_watts: 70, pd_version: "PD 3.0", notes: "Ships with 30W; 70W is supported for faster fill. MagSafe SKU differs — this row is USB-C in.", demand: 88, tag: "MANUFACTURER_VERIFIED" },
   { id: "dev:mbp-14", name: "MacBook Pro 14-inch (M3)", slug: "macbook-pro-14-m3", brand: "Apple", connector: "USB-C", min_watts: 70, max_watts: 96, pd_version: "PD 3.0", notes: "Higher than Air. A 65W brick will charge slowly or drain under load.", demand: 84, tag: "MANUFACTURER_VERIFIED" },
@@ -311,6 +311,14 @@ export const RULE_VERSION = "compatibility-v2";
 export function allocate(charger: ChargerProfile, usedPorts: string[]): Allocation {
   const key = [...usedPorts].sort().join("+");
   const hit = charger.allocations.find((row) => [...row.ports].sort().join("+") === key);
+  // A single port has its own rated output, even without a sharing table.
+  if (!hit && usedPorts.length === 1) {
+    const port = charger.ports.find(p=>p.id === usedPorts[0]);
+    if (port) {
+      const watts = Math.min(port.watts,charger.total_watts);
+      return {ports:[port.id],watts:[watts],byPort:{[port.id]:watts}};
+    }
+  }
   const raw = hit ?? charger.allocations.find((row) => row.ports.length === 1 && row.ports[0] === usedPorts[0]) ?? charger.allocations[0];
   const byPort = allocationByPort(raw);
   return { ports: raw.ports, watts: raw.ports.map((p) => byPort[p] ?? 0), byPort };

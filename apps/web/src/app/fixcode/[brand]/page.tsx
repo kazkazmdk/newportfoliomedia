@@ -1,8 +1,12 @@
+import {searchCopy} from "@/app/fixcode/search";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ALL_ERRORS, BRANDS } from "@penta/fixcode";
 import { pageMeta } from "@/lib/seo";
-import { ProcessRail, SectionLabel, StateBadge } from "../components/system-ui";
+import { Icon } from "@/components/edition";
+import { CodeList } from "../code-list";
+import { fr,meaning } from "../french";
+import { GuidePhoto } from "../guide";
 
 export function generateStaticParams() {
   return BRANDS.map((brand) => ({ brand: brand.slug }));
@@ -13,8 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ brand: st
   const row = BRANDS.find((item) => item.slug === brand);
   if (!row) return {};
   return pageMeta({
-    title: `${row.name} appliance errors`,
-    description: `Verified ${row.name} error codes with diagnostic trees.`,
+    ...searchCopy(`/fixcode/${brand}`),
     canonical: `/fixcode/${brand}`,
   });
 }
@@ -25,36 +28,28 @@ export default async function BrandHub({ params }: { params: Promise<{ brand: st
   if (!row) notFound();
   const errors = ALL_ERRORS.filter((item) => item.brand_slug === brand);
   const appliances = [...new Set(errors.map((item) => item.appliance_slug))];
-  return (
-    <main>
-      <section className="fc-scene fc-hub-intro">
-        <SectionLabel number="01">Brand identification</SectionLabel>
-        <div className="fc-hub-heading">
-          <div>
-            <h1 className="fc-display mt-5">{row.name}</h1>
-            <p className="mt-5 max-w-lg leading-7">{errors.length} verified error trees. Missing codes are omitted on purpose.</p>
-          </div>
-          <StateBadge state="ready">Brand on file</StateBadge>
-        </div>
-        <ProcessRail active={1} />
-      </section>
-      <section className="fc-scene">
-        <SectionLabel number="02">Choose the appliance</SectionLabel>
-        <ul className="mt-8">
-        {appliances.map((appliance) => (
-          <li key={appliance}>
-            <Link className="fc-hypo" href={`/fixcode/${brand}/${appliance}`}>
-              <span className="fixcode-mono text-xs">{String(appliances.indexOf(appliance) + 1).padStart(2, "0")}</span>
-              <span>
-                <strong>{row.name} {appliance}</strong>
-                <small>Open the code and symptom index</small>
-              </span>
-              <span className="fc-code-token">{errors.filter((e) => e.appliance_slug === appliance).length}</span>
-            </Link>
-          </li>
-        ))}
-        </ul>
-      </section>
-    </main>
-  );
+  return <main>
+    <div className="fc-lead">
+      <div className="in-stack">
+        <p className="in-kicker">Guides par marque · {errors.length} codes</p>
+        <h1>{row.name}</h1>
+        <p className="in-big">Quel appareil affiche le message ? Choisissez-le pour retrouver le code et savoir quand arrêter les vérifications.</p>
+        <a className="ed-action" href="#appareils">Choisir mon appareil <Icon name="down" /></a>
+      </div>
+      <GuidePhoto brand={brand}/>
+    </div>
+    <div id="appareils" className="in-section in-split">
+      <h2>Vos appareils</h2>
+      <div>{appliances.map(item => <Link className="in-row" key={item} href={`/fixcode/${brand}/${item}`}>
+        <strong className="fc-count">{fr(item)}</strong>
+        <span>{errors.filter(e => e.appliance_slug === item).length} codes <Icon name="right" /></span>
+      </Link>)}
+      {!errors.length && <p>Aucun code référencé pour cette marque.</p>}</div>
+    </div>
+    <section className="in-section in-stack" id="codes">
+      <h2>Chercher un code {row.name}</h2>
+      <p>Un même code peut avoir plusieurs sens. Choisissez la ligne qui correspond à votre appareil.</p>
+      <CodeList entries={errors.map(e=>({code:e.code,text:fr(e.appliance_slug)+" · "+meaning(e.meaning),href:`/fixcode/${brand}/${e.appliance_slug}/${e.code_slug}`}))}/>
+    </section>
+  </main>;
 }

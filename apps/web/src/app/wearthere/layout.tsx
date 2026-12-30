@@ -1,20 +1,8 @@
-import { Manrope, Playfair_Display } from "next/font/google";
-import { ClimateShell } from "./components/climate-shell";
-import { WearthereFooter } from "./components/footer";
-import { WearthereHeader } from "./components/header";
-import "./wearthere.css";
+import { ProductFrame } from "@/components/edition";
+import "./home.css";
+import "./inside.css";
+import "./fitting.css";
 
-const serif = Playfair_Display({ subsets: ["latin"], weight: ["500", "600"], variable: "--font-wt-serif" });
-const sans = Manrope({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-wt-sans" });
-
-export default function WearthereLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <div className={`${serif.variable} ${sans.variable} ${sans.className}`}>
-      <ClimateShell>
-        <WearthereHeader />
-        {children}
-        <WearthereFooter />
-      </ClimateShell>
-    </div>
-  );
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return <ProductFrame site="wearthere">{children}</ProductFrame>;
 }

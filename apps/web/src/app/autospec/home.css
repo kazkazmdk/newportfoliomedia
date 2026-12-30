@@ -1,0 +1,52 @@
+@font-face{font-family:Anton;src:url("/signatures/Anton-Regular.woff2") format("woff2");font-display:swap}
+.edition-autospec{--ink:#111;--paper:#fff;--action:#090909;--on:#fff;--logo:26vw}
+.inspection-photo{position:relative;background:#b71004 url('/signatures/peugeot.webp') center/cover no-repeat;aspect-ratio:1893/831;color:white}
+.inspection-photo[data-profile=true]{background-image:url('/signatures/autospec.webp')}
+.inspection-photo .ed-head{padding-top:1.2vw;gap:3.3vw}
+.inspection-model{font-size:.96em;letter-spacing:-.03em}
+.inspection-view{position:absolute;bottom:1.2%;left:3%;font-size:max(15px,1.26vw);font-weight:bold;gap:1em}
+.inspection-tabs{display:flex;gap:4.7vw;padding:0 var(--pad);border-bottom:1px solid #ccc}
+.inspection-tabs button{min-height:48px;padding-block:1.3vw;font-weight:600;letter-spacing:-.03em}
+.inspection-tabs [aria-pressed=true]{box-shadow:inset 0 -6px #ec240e;font-family:var(--heavy)}
+.inspection-detail{padding:1.4vw var(--pad) 1.8vw;display:flex;align-items:center;justify-content:space-between;gap:2%;min-height:14vw}
+.inspection-detail dl{display:flex;gap:5vw;text-align:center}
+.inspection-detail dl div{display:flex;flex-direction:column-reverse}
+.inspection-detail dd{font:italic 7.3vw/1.05 Anton,Impact,sans-serif;letter-spacing:-.02em}
+.inspection-detail dt{font-size:1.4vw;margin-top:.4vw;font-weight:600}
+.inspection-detail h1{text-wrap:balance;max-width:none;margin:0;font:900 2.26vw/1.15 var(--heavy);text-transform:none;letter-spacing:-.055em}
+.inspection-detail p{margin:.28em 0 .76em;max-width:42em}
+.inspection-detail .ed-inline{gap:2vw;font-weight:bold}
+.inspection-detail .ed-action{font-size:.96em;padding:.57em 1.35em}
+@media(max-width:850px){
+  .edition-autospec{--logo:min(39vw,220px)}
+  .inspection-photo{background-size:100% auto;aspect-ratio:auto;background-position:bottom;padding-bottom:44vw}
+  .inspection-photo .ed-head{padding-top:14px;gap:0;flex-wrap:wrap}
+  .inspection-model{order:3;flex:0 0 100%;font-size:clamp(13px,3.8vw,18px)}
+  .inspection-photo{margin-bottom:40px}.inspection-view{height:40px;width:100%;left:0;justify-content:center;bottom:-40px;min-height:40px;background:#a7190e;font-size:14px;gap:12px}
+  .inspection-tabs{justify-content:space-between;gap:4px;padding:0 4vw;font-size:clamp(13px,3.7vw,17px)}
+  .inspection-tabs [aria-pressed=true]{box-shadow:inset 0 -4px #ec240e}
+  .inspection-detail{display:grid;grid-template-columns:100%;gap:30px;padding:28px var(--pad)}
+  .inspection-detail dl{justify-content:space-between;gap:8px}
+  .inspection-detail dd{font-size:clamp(44px,14vw,80px)}
+  .inspection-detail dt{font-size:clamp(12px,3.65vw,18px);margin-top:8px}
+  .inspection-detail h1{font-size:clamp(22px,6vw,36px)}
+  .inspection-detail .ed-inline{gap:16px;flex-wrap:wrap}
+  .inspection-detail .ed-action{padding:.8em}
+}
+
+.edition-autospec .inspection-photo{background:#bd1809;aspect-ratio:auto;padding:0;margin:0}
+.inspection-photo .ed-head{padding-bottom:1.55vw}
+.inspection-plate{display:grid;grid-template-columns: minmax(0,35fr) minmax(0,65fr);position:relative}
+.inspection-title{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:0 2vw max(55px,4vw) var(--pad);background:linear-gradient(145deg,#bd1809 10%,#8d0701 100%)}
+.inspection-title strong{font:italic 400 14.8vw/1.1 Anton,Impact,sans-serif;letter-spacing:-.05em;transform:translateX(-.05em)}
+.inspection-title span:first-child{font-weight:bold;text-transform:uppercase;letter-spacing:.16em}
+.inspection-title span:last-child{padding-top:.6em;font-weight:600}
+.inspection-angle{position:relative;aspect-ratio:2}
+.inspection-view{bottom:2.5%;left:var(--pad);min-height:44px}
+@media(max-width:850px){
+  .inspection-photo .ed-head{padding-bottom:10px}
+  .inspection-plate{display:block}
+  .inspection-title{display:none}
+  .inspection-view{position:static}
+  .inspection-angle{aspect-ratio:1.86}
+}

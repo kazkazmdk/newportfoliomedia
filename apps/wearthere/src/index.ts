@@ -321,7 +321,10 @@ export function resolveWearPeriod(
   dest: Destination,
   slug: string,
 ): { surface: WearSurface; climate: MonthClimate; representativeMonth: number } | null {
-  const surface = destinationSurfaces(dest).find((s) => s.slug === slug);
+  const month = MONTHS.indexOf(slug);
+  const surface: WearSurface | undefined = month >= 0
+    ? { slug, kind:"month", months:[month + 1], label:slug }
+    : destinationSurfaces(dest).find((s) => s.slug === slug);
   if (!surface) return null;
   const rows = surface.months.map((m) => dest.climate[m - 1]).filter(Boolean);
   if (!rows.length) return null;
@@ -387,38 +390,28 @@ export const WARDROBE_SEED: ClothingPiece[] = [
   { id: "shorts", name: "Shorts", category: "bottom", warmth: 1, breathability: 5, water_resistance: 0, wind_resistance: 0, formality: 0, formal: 0, activity: ["walk"], layer: "bottom", volume_l: 1.5, weight_kg: 0.2, colors: ["navy"] },
   { id: "sneakers", name: "Leather sneakers", category: "shoes", warmth: 2, breathability: 3, water_resistance: 1, wind_resistance: 0, formality: 2, formal: 2, activity: ["walk", "transit"], layer: "shoes", volume_l: 4.5, weight_kg: 0.7, colors: ["white"] },
   { id: "boots", name: "Chelsea boots", category: "shoes", warmth: 4, breathability: 2, water_resistance: 2, wind_resistance: 1, formality: 3, formal: 3, activity: ["walk", "dinner"], layer: "shoes", volume_l: 5, weight_kg: 0.9, colors: ["black"] },
+  { id: "sunhat", name: "Packable sun hat", category: "extra", warmth: 0, breathability: 5, water_resistance: 0, wind_resistance: 0, formality: 1, formal: 1, activity: ["walk"], layer: "extra", volume_l: 0.6, weight_kg: 0.12, colors: ["sand"] },
   { id: "umbrella", name: "Compact umbrella", category: "extra", warmth: 0, breathability: 0, water_resistance: 5, wind_resistance: 0, formality: 2, formal: 2, activity: ["walk"], layer: "extra", volume_l: 0.8, weight_kg: 0.25, colors: ["black"] },
 ];
 
+type Size = readonly [number,number,number];
 export type AirlineRule = {
-  id: string;
-  name: string;
-  personal_item_l: number;
-  cabin_l: number;
-  cabin_kg: number;
-  source: string;
-  retrieved_at: string;
+  id:string; name:string;
+  personal_cm:Size; cabin_cm:Size;
+  personal_item_l:number; cabin_l:number;
+  personal_kg:number|null; cabin_kg:number;
+  source:string; retrieved_at:string;
 };
-
+// Outer bounding box, not usable packing capacity. No weight limit is inferred for an unspecified allowance.
+function carrier(rule:Omit<AirlineRule,"personal_item_l"|"cabin_l"|"retrieved_at">):AirlineRule{
+  const litres=([a,b,c]:Size)=>a*b*c/1000;
+  return {...rule,personal_item_l:litres(rule.personal_cm),cabin_l:litres(rule.cabin_cm),retrieved_at:"2026-12-26T00:00:00.000Z"};
+}
 export const AIRLINES: AirlineRule[] = [
-  {
-    id: "ryanair",
-    name: "Ryanair",
-    personal_item_l: 40,
-    cabin_l: 55,
-    cabin_kg: 10,
-    source: "carrier baggage page — re-check before travel",
-    retrieved_at: "2026-08-01T00:00:00.000Z",
-  },
-  {
-    id: "easyjet",
-    name: "easyJet",
-    personal_item_l: 45,
-    cabin_l: 56,
-    cabin_kg: 15,
-    source: "carrier baggage page — re-check before travel",
-    retrieved_at: "2026-08-01T00:00:00.000Z",
-  },
+  carrier({id:"ryanair",name:"Ryanair",personal_cm:[40,30,20],cabin_cm:[55,40,20],personal_kg:null,cabin_kg:10,
+    source:"https://help.ryanair.com/hc/en-gb/categories/12489112419089-Bag-Rules"}),
+  carrier({id:"easyjet",name:"easyJet",personal_cm:[45,36,20],cabin_cm:[56,45,25],personal_kg:15,cabin_kg:15,
+    source:"https://www.easyjet.com/en/help/baggage/cabin-bag-and-hold-luggage"}),
 ];
 
 export function typicalWeather(dest: Destination, month: number): MonthClimate {
@@ -474,13 +467,22 @@ function neededWarmth(tmin: number): number {
   return 2;
 }
 
+/** Capture the range of normal temperatures and the wettest month of the stay. */
+export function climateForStay(dest:Destination,start:string,end:string) {
+  const first = Number(start.slice(5,7));
+  const span = (Number(end.slice(0,4))-Number(start.slice(0,4)))*12+Number(end.slice(5,7))-first;
+  const months = Array.from({length:Math.min(12,1+span)},(_,index)=>typicalWeather(dest,(first-1+index)%12+1));
+  return {...months[0], tmin_c:Math.min(...months.map(m=>m.tmin_c)),tmax_c:Math.max(...months.map(m=>m.tmax_c)),
+    rain_days:Math.max(...months.map(m=>m.rain_days))};
+}
+
 export function capsuleFor(
   dest: Destination,
   month: number,
   style: StyleId,
   wardrobe = WARDROBE_SEED,
+  w = typicalWeather(dest, month),
 ) {
-  const w = typicalWeather(dest, month);
   const warmthNeed = neededWarmth(w.tmin_c);
   const rain = w.rain_days >= 8;
   const hot = w.tmax_c >= 28;
@@ -491,15 +493,17 @@ export function capsuleFor(
   };
   take("tee");
   if (style === "business" || style === "classic" || style === "luxury") take("shirt");
-  if (style === "streetwear" || style === "casual") take("hoodie");
-  else take("knit");
+  // Keep the overshirt for cooler interiors when even the nights stay warm.
+  const warmNights = w.tmin_c >= 18;
+  if (warmNights && !rain && w.tmax_c >= 26) take("sunhat");
+  else if (!warmNights || !rain) take(style === "streetwear" || style === "casual" ? "hoodie" : "knit");
   if (rain) take("raincoat");
   if (warmthNeed >= 6) take("wool-coat");
   else take("overshirt");
   if (hot) take("shorts");
   if (style === "business") take("trousers");
   else take("jeans");
-  if (w.tmin_c < 8 || rain) take("boots");
+  if (w.tmin_c < 8 || (rain && w.tmin_c < 14)) take("boots");
   else take("sneakers");
   if (rain) take("umbrella");
 
@@ -529,17 +533,20 @@ export function capsuleFor(
   };
 }
 
-export function airlineFit(volume_l: number, weight_kg: number, airline: AirlineRule) {
-  if (volume_l <= airline.personal_item_l && weight_kg <= 8) {
-    return { ok: true, message: `Fits in ${airline.name} personal item (rule snapshot ${airline.retrieved_at.slice(0, 10)}).` };
-  }
-  if (volume_l <= airline.cabin_l && weight_kg <= airline.cabin_kg) {
-    return { ok: true, message: `Fits ${airline.name} cabin baggage under the published weight snapshot.` };
-  }
-  return {
-    ok: false,
-    message: `Estimated volume exceeds ${airline.name} allowance. Re-check the carrier — rules change.`,
-  };
+export function airlineFit(volume_l:number, weight_kg:number, airline:AirlineRule, personal=false, bag?:Size){
+  const limit=personal?airline.personal_cm:airline.cabin_cm;
+  const weightLimit=personal?airline.personal_kg:airline.cabin_kg;
+  const volumeLimit=personal?airline.personal_item_l:airline.cabin_l;
+  const oversize=bag && [...bag].sort((a,b)=>b-a).some((n,i)=>n>limit[i]);
+  const overweight=weightLimit!==null && weight_kg>weightLimit;
+  const capacity=bag ? Math.min(volumeLimit,bag[0]*bag[1]*bag[2]/1000) : volumeLimit;
+  const dense=volume_l>capacity;
+  const ok=!oversize && !overweight && !dense;
+  return {ok,weightLimit,volumeLimit,limit,oversize,overweight,dense,
+    message:oversize ? "Le sac dépasse au moins une dimension autorisée." : overweight ? "Le poids estimé dépasse la limite." :
+      dense ? "Les vêtements dépassent le volume extérieur théorique. Réduisez la sélection." :
+      !bag ? "Mesurez le sac rempli, roues et poignées comprises." :
+      "Dimensions compatibles. Pesez le sac rempli et vérifiez les conditions de votre billet."};
 }
 
 export async function fetchForecast(lat: number, lon: number, start: string, end: string) {

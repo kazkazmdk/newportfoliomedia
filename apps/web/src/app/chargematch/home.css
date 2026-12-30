@@ -1,0 +1,50 @@
+.edition-chargematch{--paper:#22096a;--ink:white;--action:#c5ff00;--on:#24044e;--round:2em;--logo:24vw;--pad:4.15vw}
+.cable-test{background:#360b9a url('/signatures/chargematch.webp') left bottom/cover no-repeat;min-height:max(62.5vw,100svh);padding-bottom:2vw;position:relative}
+.cable-test .ed-sheet{border-radius:16px}
+.cable-settings,.cable-settings label{display:flex;align-items:center}
+.cable-settings{margin:2.4vw var(--pad) 0;gap:4.5vw;font-size:max(16px,1.66vw);font-weight:700}
+.cable-settings label{position:relative;gap:.45em;min-height:44px;max-width:34vw}
+.cable-settings label+label:before{content:"";position:absolute;left:-3.7vw;width:2.9vw;border-top:2px solid #fff9}
+.cable-settings label span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cable-settings label:focus-within{outline:2px solid white;outline-offset:4px}
+.cable-settings select{position:absolute;inset:0;opacity:0;width:100%;height:100%;color:#191033}
+.cable-copy{width:42.6%;margin:5.7vw 0 0 54.3%}
+.cable-copy h1{font:900 6.05vw/.96 var(--heavy);letter-spacing:-.065em;text-wrap:balance}
+.cable-copy p{margin:1.55vw 0 3.2vw;font-size:max(16px,1.61vw);letter-spacing:-.03em}
+.cable-bars>div{color:#d8baff;margin:0 0 1.8vw}
+.cable-bars>div+div{color:var(--action)}
+.cable-bars>div>div{display:flex;align-items:center;justify-content:space-between;font-size:max(18px,1.8vw);font-weight:bold;gap:14px}
+.cable-bars span{color:white}
+.cable-bars strong{font:900 max(22px,2.1vw) var(--heavy);white-space:nowrap}
+.cable-bars meter{display:block;width:100%;height:max(16px,1.7vw);margin-top:.65vw;border:none;background:#ffffff25;appearance:none;border-radius:20px;overflow:hidden}
+.cable-bars meter::-webkit-meter-bar{background:transparent;height:100%;border:0}
+.cable-bars meter::-webkit-meter-optimum-value{background:currentColor;border-radius:20px}
+.cable-bars meter::-moz-meter-bar{background:currentColor;border-radius:20px}
+.cable-test .cable-copy .ed-action{font-size:max(18px,2.1vw);padding:.82em 1.32em;margin-top:3.3vw;letter-spacing:-.045em}
+.cable-copy small{display:block;margin:1.1vw .6vw 0;font-size:max(15px,1.38vw)}
+@media(max-aspect-ratio:3/2){
+  .cable-test{min-height:max(64vw,680px);background-size:100% 100%}
+}
+@media(max-width:740px){
+  .edition-chargematch{--logo:min(46vw,215px)}
+  .cable-test{background:#380896;padding-bottom:38px;min-height:0}
+  .cable-test .ed-head{font-size:14px;flex-wrap:nowrap}
+  .cable-settings{flex-wrap:wrap;gap:2px 16px}
+  .cable-settings label{max-width:100%;gap:4px}
+  .cable-settings label+label:before{display:none}
+  .cable-settings label:nth-child(2){max-width:calc(100% - 130px)}
+  .cable-copy{margin:0;width:auto;padding:0 5vw}
+  .cable-copy:before{content:"";display:block;margin:7px -5vw 0;height:min(60vw,310px);background:url('/signatures/chargematch.webp') 4% 43%/156% auto no-repeat}
+  .cable-copy h1{font-size:min(11.9vw,66px);margin-top:24px}
+  .cable-copy p{font-size:18px;margin:15px 0 24px}
+  .cable-bars>div{margin-bottom:20px}
+  .cable-bars meter{margin-top:8px}
+  .cable-copy small{margin-top:14px}
+}
+
+.cm-detail-strip{display:grid;grid-template-columns: minmax(0,1.12fr) minmax(0,1fr);align-items:center;gap:5vw;padding:clamp(28px,5vw,110px) var(--pad);background:#210960}
+.cm-detail-strip figure{overflow:hidden;border-radius:20px;position:relative;aspect-ratio:1.75}
+.cm-detail-strip h2{color:#c5ff00;font:900 clamp(32px,3.8vw,95px)/1 var(--heavy);letter-spacing:-.05em}
+.cm-detail-strip p{line-height:1.48;max-width:40ch;margin:1.1em 0}
+.cm-detail-strip a{color:white}
+@media(max-width:740px){.cm-detail-strip{grid-template-columns:100%;gap:27px}}

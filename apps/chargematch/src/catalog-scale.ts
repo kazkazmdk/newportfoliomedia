@@ -96,7 +96,6 @@ export const SCALE_DEVICES: DeviceProfile[] = [
   device("kindle-colorsoft", "Kindle Colorsoft", "Amazon", "USB-C", 5, 5, 44),
   device("remarkable-2", "reMarkable 2", "reMarkable", "USB-C", 5, 10, 42),
   device("steam-deck-lcd", "Steam Deck LCD", "Valve", "USB-C", 15, 45, 70),
-  device("mac-mini-m4", "Mac mini (M4)", "Apple", "USB-C", 70, 70, 58),
   device("ipad-pro-m2", "iPad Pro 12.9 (M2)", "Apple", "USB-C", 20, 45, 66),
   device("galaxy-tab-s10", "Galaxy Tab S10", "Samsung", "USB-C", 15, 45, 58, { pps: true }),
   device("pixel-9a", "Pixel 9a", "Google", "USB-C", 5, 23, 64, { pps: true }),

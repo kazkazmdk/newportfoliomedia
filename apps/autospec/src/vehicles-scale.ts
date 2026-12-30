@@ -51,6 +51,12 @@ type Seed = {
 
 function vehicle(seed: Seed): VehicleIdentity {
   const ev = seed.cap === 0;
+  // Keep the original internal ID. Three later records shared routes with
+  // earlier model years or a different engine in vehicles-more.ts.
+  const path = seed.model_slug === "clio" && seed.engine_code === "H4D-C" ? "1-0-tce-h4d-c"
+    : seed.model_slug === "rav4" && seed.variant_slug === "2-5-hybrid" ? "2-5-hybrid-eu-2019-2025"
+    : seed.model_slug === "polo" && seed.variant_slug === "1-0-tsi" ? "1-0-tsi-2017-2024"
+    : seed.variant_slug;
   return {
     id: `veh:${seed.make_slug}:${seed.model_slug}:${seed.gen_slug}:${seed.variant_slug}`,
     make: seed.make,
@@ -60,7 +66,7 @@ function vehicle(seed: Seed): VehicleIdentity {
     generation: seed.gen,
     generation_slug: seed.gen_slug,
     variant: seed.variant,
-    variant_slug: seed.variant_slug,
+    variant_slug: path,
     years: seed.years,
     engine: seed.engine,
     engine_code: seed.engine_code,

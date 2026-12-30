@@ -489,13 +489,13 @@ const CORE: VehicleIdentity[] = [
       pressure_bar_front: 2.9,
       pressure_bar_rear: 2.9,
     },
-    battery: { type: "12V lithium (vehicle-specific)", ah: 0 },
+    battery: { type: "Low voltage (vehicle-specific)", ah: 0 },
     wipers: { driver_mm: 650, passenger_mm: 500 },
     services: [
       { id: "tyres", name: "Tyre rotation / pressure", interval_km: 10000, interval_months: 6 },
       { id: "cabin", name: "Cabin filter", interval_km: 30000, interval_months: 24 },
       { id: "brake-fluid", name: "Brake fluid", interval_km: 40000, interval_months: 24, spec: "DOT 3 — confirm owner's manual" },
-      { id: "battery", name: "12V / LV battery health", interval_km: 30000, interval_months: 24 },
+      { id: "battery", name: "Low-voltage battery check", interval_km: 30000, interval_months: 24 },
     ],
     recalls: [
       {

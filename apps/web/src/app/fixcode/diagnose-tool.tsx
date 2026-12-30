@@ -1,13 +1,19 @@
 "use client";
 
-import { applyAnswer, diagnose, getError, getSymptom, initialState, isBlocked, reportOutcome, type DiagnosisResult, type DiagnosisState, type OutcomeId } from "@penta/fixcode";
+import {Bonus} from "@/app/fixcode/bonus";
+import {Reports} from "@/components/edition/field-reports";
+import { QuoteView } from "./quote-view";
+import { applyAnswer, diagnose, getError, getSymptom, initialState, isBlocked, reportOutcome, type DiagnosisState, type OutcomeId } from "@penta/fixcode";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { ServiceNote } from "./service-note";
 import { Feedback } from "@/components/feedback";
-import { AnimatedNumber, CursorCanvas } from "@/components/creative";
-import { MachineVisual, zoneFromText } from "./components/machine-visual";
-import { SourceTrace } from "./components/source-trace";
-import { ProcessRail, SectionLabel, StateBadge, type FixcodeState } from "./components/system-ui";
+import Image from "next/image";
+import Link from "next/link";
+
+import { explainCause, observation } from "./observations";
+import { GuidePhoto, GuideInfo, washerCircuit, isBoschLeak, LeakPrecautions, ShutoffDiagram } from "./guide";
+import { fr, reasonFor } from "./french";
 
 export function DiagnoseTool() {
   const params = useSearchParams();
@@ -22,190 +28,109 @@ export function DiagnoseTool() {
   const [scanNote, setScanNote] = useState("");
   const [state, setState] = useState<DiagnosisState | null>(null);
   const [outcome, setOutcome] = useState<OutcomeId | null>(null);
-  const [traceOpen, setTraceOpen] = useState(false);
 
-  if (!profile) {
-    return (
-      <main className="fc-scene">
-        <p className="fc-kicker">Insufficient data</p>
-        <h1 className="fc-display mt-4">We don&apos;t have verified data yet.</h1>
-        <p className="mt-6 max-w-md leading-7">
-          {brand} {appliance} {code} is not in the launch set. We will not invent a repair procedure. This query is stored for demand scoring.
-        </p>
-      </main>
-    );
-  }
-
-  const current: DiagnosisState = state ?? initialState(profile);
-  const result: DiagnosisResult = diagnose(profile, current);
-  const safetyState: FixcodeState = result.self_service_blocked || result.safety_ceiling === "STOP_USE"
-    ? "stop"
-    : result.safety_ceiling === "CAUTION"
-      ? "caution"
-      : "ready";
-  const zone = zoneFromText(`${result.headline_cause?.name ?? ""} ${"code" in profile ? profile.code : profile.symptom} ${profile.meaning}`);
-  const top = result.causes[0]?.probability ?? 0;
-  const live = result.causes.slice(0, 2).flatMap((c) => {
-    const t = `${c.name} ${c.summary}`.toLowerCase();
-    if (/water|hose|valve|inlet|tap/.test(t)) return ["water", "hose", "valve"];
-    if (/pump|drain/.test(t)) return ["drain", "pump"];
-    if (/motor|drum/.test(t)) return ["motor"];
-    if (/sensor|control/.test(t)) return ["sensor", "control"];
-    if (/heat/.test(t)) return ["heater"];
-    return [];
-  });
-  const dim = ["water", "hose", "valve", "drain", "motor", "sensor", "heater"].filter((id) => !live.includes(id));
-
-  return (
-    <div>
-      <SourceTrace open={traceOpen} onClose={() => setTraceOpen(false)} rows={profile.provenance} />
-      {mode === "scan" ? (
-        <section className="fc-scene fc-manual-capture">
-          <SectionLabel number="00">Manual photo reference</SectionLabel>
-          <h2 className="mt-5 text-3xl">Add context, then type what the machine shows.</h2>
-          <p className="mt-3 max-w-lg text-sm leading-6 text-[var(--fc-mute)]">
-            A photo can help you read the panel or model sticker. FixCode does not analyze it automatically and will not infer a model or error from the image.
-          </p>
-          <input type="file" accept="image/*" capture="environment" className="fc-file-input mt-5 block text-sm" aria-describedby="manual-photo-note" />
-          <p id="manual-photo-note" className="mt-2 text-xs text-[var(--fc-mute)]">You must confirm the brand, appliance and displayed characters yourself.</p>
-          <label className="fc-field mt-4 max-w-md">
-            <span>Confirmed panel or label text</span>
-            <input className="fc-input" value={scanNote} onChange={(e) => setScanNote(e.target.value)} placeholder="Samsung WW… 4C" />
-          </label>
-        </section>
-      ) : null}
-
-      <section className="fc-hero">
-        <div className="fc-hero-copy">
-          <div>
-            <div className="fc-eyebrow-row">
-              <p className="fc-kicker">
-                {"code" in profile ? `${profile.brand} ${profile.appliance}` : profile.appliance} · {result.confidence_level.toLowerCase()} confidence · {result.rule_version}
-                {result.display_probabilities ? "" : " · common possibilities, not calibrated %"}
-              </p>
-              <StateBadge state={safetyState} />
-            </div>
-            {result.self_service_blocked || result.safety_ceiling === "STOP_USE" ? (
-              <div className="fc-boundary fc-boundary--stop mt-4">
-                <StateBadge state="stop">DIY boundary reached</StateBadge>
-                <p>{result.stop_boundary ?? "Stop using the appliance. This is not a DIY path."} Book a technician.</p>
-              </div>
-            ) : null}
-            <h1 className="fc-code-giant mt-4">
-              {"code" in profile ? profile.code : "SY"}
-            </h1>
-            <p className="mt-4 text-2xl leading-snug">
-              {result.headline_cause ? result.headline_cause.name : "Insufficient data"}
-            </p>
-            <button type="button" className="fc-kicker mt-6" onClick={() => setTraceOpen(true)}>
-              Open source trace
-            </button>
-          </div>
-          <ProcessRail active={result.next_question && !result.self_service_blocked ? 2 : 3} />
-          {result.next_question && !result.self_service_blocked ? (
-            <div className="fc-do-first">
-              <div className="fc-first-heading">
-                <span className="fc-panel-index">{String(current.answers.length + 1).padStart(2, "0")}</span>
-                <div>
-                  <p className="fc-kicker">Next reversible check</p>
-                  <StateBadge state="ready">Safe branch</StateBadge>
-                </div>
-              </div>
-              <p className="mt-2 text-sm leading-6 text-[var(--fc-mute)]">{result.why_this_question}</p>
-              <h2 className="mt-4 text-2xl">{result.next_question.text}</h2>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {result.next_question.answers.map((answer) => (
-                  <button
-                    key={answer.id}
-                    className="fc-answer"
-                    type="button"
-                    onClick={() => setState(applyAnswer(profile, current, result.next_question!.id, answer.id))}
-                  >
-                    {answer.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div>
-              <h2 className="text-xl">What fixed it?</h2>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {(["cleaned_filter", "replaced_valve", "hose_issue", "technician_repair", "other"] as OutcomeId[]).map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    className={`fc-answer ${outcome === id ? "bg-[var(--fc-ink)] text-[var(--fc-paper)]" : ""}`}
-                    onClick={() => {
-                      setOutcome(id);
-                      reportOutcome({
-                        profile_id: profile.id,
-                        appliance: profile.appliance,
-                        model: "models" in profile ? profile.models[0] : undefined,
-                        error: "code" in profile ? profile.code : profile.symptom,
-                        symptoms: "related_symptoms" in profile ? profile.related_symptoms : [profile.symptom],
-                        chosen_fix: id,
-                        successful: null,
-                        outcome: id,
-                      });
-                    }}
-                  >
-                    {id.replaceAll("_", " ")}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-        <CursorCanvas label="Diagnostic path" color="#161513" className="fc-stage">
-          <div className="fc-stage-header">
-            <span className="fixcode-mono">FC / ACTIVE TREE</span>
-            <StateBadge state={safetyState} />
-          </div>
-          <div className="fc-scan ready" />
-          <MachineVisual zone={zone} ready appliance={appliance} liveSystems={live} dimSystems={dim} />
-          <div className="fc-stage-readout">
-            <span className="fixcode-mono">{result.causes.length} possible causes{state ? " · narrowed" : ""}</span>
-            <span>Diagram reflects answers and documented rules</span>
-          </div>
-        </CursorCanvas>
-      </section>
-
-      <section className="fc-scene">
-        <SectionLabel number="02">Diagnostic narrowing · {result.causes.length} possible causes</SectionLabel>
-        <ol className="mt-8">
-          {result.causes.map((cause, index) => (
-            <li key={cause.id} className={`fc-hypo ${index > 1 ? "is-dim" : ""}`}>
-              <span className="fixcode-mono text-xs">{String(index + 1).padStart(2, "0")}</span>
-              <div>
-                <p>{cause.name}</p>
-                <p className="mt-1 text-sm leading-6 text-[var(--fc-mute)]">{cause.summary}</p>
-                {result.self_service_blocked || isBlocked(cause) ? (
-                  <p className="mt-2 text-sm text-[var(--fc-signal)]">{cause.blocked_reason ?? "Stop. Call a professional."}</p>
-                ) : (
-                  <p className="mt-2 text-sm">{cause.fix}</p>
-                )}
-              </div>
-              <div className="text-right">
-                <p className="fixcode-mono text-sm">{cause.likelihood_label}</p>
-                <p className={`mt-2 text-xs ${cause.safety === "PROFESSIONAL_ONLY" || cause.safety === "STOP_USE" ? "text-[var(--fc-signal)]" : cause.safety === "CAUTION" ? "text-[var(--fc-amber)]" : "text-[var(--fc-ok)]"}`}>
-                  {cause.safety.replaceAll("_", " ")}
-                </p>
-                <p className="mt-2 text-xs text-[var(--fc-mute)]">
-                  {cause.time_minutes} min · €{cause.cost_eur_min}–{cause.cost_eur_max || 0}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ol>
-        {result.display_probabilities ? (
-          <p className="mt-6 fixcode-mono text-xs">
-            Leading mass <AnimatedNumber value={Math.round(top * 100)} suffix="%" />
-          </p>
-        ) : null}
-      </section>
-      <div className="fc-scene">
-        <Feedback site="fixcode" />
-      </div>
+  const [preview,setPreview] = useState("");
+  if (mode === "scan") return <main className="in-section in-stack fc-scan">
+    <h1>Relire l’afficheur</h1>
+    <p>{brand} · {fr(appliance)}. Choisissez une photo, puis recopiez le code affiché. La photo reste sur l’appareil, sans analyse automatique.</p>
+    <div className="in-split">
+      <label>Photo de l’appareil<input type="file" accept="image/*" capture="environment" onChange={event=>{
+        const file = event.target.files?.[0];
+        setPreview("");
+        if (!file || !file.type.startsWith("image/")) return;
+        const reader = new FileReader();
+        reader.onload = () => setPreview(String(reader.result));
+        reader.readAsDataURL(file);
+      }}/>
+        {preview && <Image width={640} height={420} unoptimized src={preview} alt="Votre photo de l’afficheur"/>}
+      </label>
+      <form className="in-stack" action="/fixcode/diagnose">
+        <input type="hidden" name="brand" value={brand} /><input type="hidden" name="appliance" value={appliance} />
+        <label>Code affiché<input name="code" required value={scanNote} onChange={e => setScanNote(e.target.value)} placeholder="Ex. 4C" /></label>
+        <button className="ed-action">Vérifier le code</button>
+        <Link className="ed-text" href="/fixcode">Changer d’appareil</Link>
+      </form>
     </div>
-  );
+  </main>;
+
+  if (!profile) return <main className="in-section in-stack"><h1>Code introuvable</h1>
+    <p>{brand} · {fr(appliance)} · {code}. Vérifiez la référence sur l’appareil avant de poursuivre.</p>
+    <Link href="/fixcode" className="ed-action">Changer d’appareil</Link>
+  </main>;
+
+  const current = state?.profile_id === profile.id ? state : initialState(profile);
+  const result = diagnose(profile, current);
+  const leak = isBoschLeak(profile);
+  const stop = leak || result.self_service_blocked || result.safety_ceiling === "STOP_USE";
+  const question = !stop && result.next_question;
+  const circuit = stop ? undefined : washerCircuit(profile);
+  const water = circuit === "inlet" || (appliance === "washer" && /inlet|tap|water supply|fill/i.test(profile.meaning));
+  const history = current.answers.map(a=>{
+    const q=profile.questions.find(item=>item.id===a.question_id);
+    const answer=q?.answers.find(item=>item.id===a.answer_id);
+    return q && answer ? fr(q.text)+" "+fr(answer.label) : "Réponse enregistrée";
+  });
+  const outcomes = appliance==="washer" || appliance==="dishwasher"
+    ? {cleaned_filter:"Filtre nettoyé",replaced_valve:"Vanne remplacée",hose_issue:"Tuyau dégagé",technician_repair:"Intervention technique",other:"Autre"}
+    : {technician_repair:"Intervention technique",other:"Autre"};
+  return <main data-page-title={profile.brand+" · "+fr(appliance)+" · "+("code" in profile ? profile.code : fr(profile.symptom))+" · Diagnostic"}>
+    <div className="fc-lead">
+      <div className="in-stack" aria-live="polite">
+        <p className="in-kicker">{profile.brand} · {fr(appliance)} · {"code" in profile ? profile.code : fr(profile.symptom)}</p>
+        {question ? <>
+          <p>Vérification {current.answers.length + 1}</p>
+          <h1 style={{fontSize:"clamp(36px,4.2vw,72px)"}}>{fr(question.text)}</h1>
+          <p className="fc-reminder">Répondez de mémoire, sans ouvrir l’appareil ni relancer de cycle. En cas de fuite ou d’odeur de brûlé, arrêtez-vous et appelez un technicien.</p>
+          <div className="in-actions">{question.answers.map(a => <button key={a.id} className="ed-action" onClick={() => setState(applyAnswer(profile,current,question.id,a.id))}>{fr(a.label)}</button>)}</div>
+          <details><summary>Je ne peux pas le vérifier</summary><p>{observation(appliance,code+" "+profile.meaning)}</p><p>Vous pouvez vous arrêter ici. Donnez le code et vos observations à un technicien.</p></details>
+          <details><summary>Pourquoi cette question ?</summary><p>{reasonFor(question.why)}</p></details>
+        </> : <>
+          <h1>{stop ? "Arrêtez les vérifications." : "Votre bilan"}</h1>
+          {leak ? <LeakPrecautions/> : stop ? <div className="fc-stop">N’utilisez plus l’appareil. Faites appel à un technicien.</div>
+            : <p className="in-big">{result.headline_cause ? fr(result.headline_cause.name) : "Les réponses ne permettent pas de conclure."}</p>}
+        </>}
+        {!question&&<a className="ed-text" href="#devis">Comparer mon devis au prix du neuf</a>}
+        <a className="ed-text" href="#facture">Voir les montants réellement payés</a>
+        {!!history.length && <div className="in-actions">
+          {!stop && <button className="ed-text" onClick={()=>{
+            const previous=current.answers.slice(0,-1).reduce((step,a)=>applyAnswer(profile,step,a.question_id,a.answer_id),initialState(profile));
+            setState(previous);setOutcome(null);
+          }}>Corriger ma réponse</button>}
+          <button className="ed-text" onClick={() => {setState(null);setOutcome(null);}}>Recommencer</button>
+        </div>}
+      </div>
+      {leak ? <ShutoffDiagram/> : <GuidePhoto brand={brand} appliance={appliance} subject={circuit === "drain" ? "drain hose" : code+" "+profile.meaning+("symptom" in profile ? " "+profile.symptom : "")} water={water}/>}
+    </div>
+    <section className="in-section in-split">
+      <div className="in-stack">
+        <ServiceNote key={profile.id}
+          title={profile.brand+" · "+fr(appliance)+" · "+("code" in profile ? profile.code : fr(profile.symptom))}
+          appliance={appliance} history={outcome?[...history,"Intervention déclarée · "+outcomes[outcome]]:history} stop={stop}/>
+        <h2>{stop ? "À faire contrôler en atelier" : "Les pistes à explorer"}</h2>
+        {!stop && <p>Vos réponses changent l’ordre des pistes. Ouvrez une ligne pour voir ce qui pourrait expliquer le défaut.</p>}
+        {result.causes.map(c => <details className="in-panel" key={c.id}>
+          <summary>{fr(c.name)} · {fr(c.likelihood_label)}{result.display_probabilities && ` · ${Math.round(c.probability * 100)} %`}</summary>
+          {!stop && <p>{fr(c.safety)}{c.time_minutes>0 && " · "+c.time_minutes+" min"}{c.cost_eur_max > 0 && ` · ${c.cost_eur_min} à ${c.cost_eur_max} €`}</p>}
+          {!stop && explainCause(fr(c.name)) && <p>{explainCause(fr(c.name))}</p>}
+          {stop || isBlocked(c) ? <p className="fc-stop">Confiez cette vérification à un professionnel.</p> :
+          <p>Consultez la notice de votre modèle avant toute intervention. Arrêtez les vérifications si un démontage est nécessaire.</p>}
+        </details>)}
+      </div>
+      <div className="in-stack">
+        <GuideInfo profile={profile} />
+        {!question && !stop && <>
+          <h2>Qu’est-ce qui a résolu le problème ?</h2>
+          <div className="in-actions">{(Object.keys(outcomes) as OutcomeId[]).map(id => <button key={id} className="ed-action fc-pick" aria-pressed={outcome === id} onClick={() => {
+            setOutcome(id);
+            reportOutcome({profile_id:profile.id,appliance:profile.appliance,model:"models" in profile ? profile.models[0] : undefined,
+              error:"code" in profile ? profile.code : profile.symptom,symptoms:"related_symptoms" in profile ? profile.related_symptoms : [profile.symptom],
+              chosen_fix:id,successful:null,outcome:id});
+          }}>{outcomes[id]}</button>)}</div>
+        </>}
+        <Feedback site="fixcode" entityId={profile.id}/>
+      </div>
+    </section>
+    <Reports key={"invoice-"+profile.id} site="fixcode" entity={profile.id} title={profile.brand+" · "+fr(appliance)+" · "+("code" in profile ? profile.code : fr(profile.symptom))}><Bonus appliance={appliance}/></Reports>
+    <QuoteView key={profile.id} subject={profile.brand+" · "+fr(appliance)+" · "+("code" in profile ? profile.code : fr(profile.symptom))} stop={stop}/>
+  </main>;
 }
