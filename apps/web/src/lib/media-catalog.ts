@@ -171,6 +171,15 @@ export function seasonOfMonth(month: number, profile: SeasonProfile = "northern-
 }
 
 const SEASONAL_MEDIA: Partial<Record<string, Partial<Record<SeasonId, DestinationMedia>>>> = {
+  rome: {
+    summer: {
+      hero: "/signatures/wearthere.webp",
+      detail: "/signatures/rome-cafe.webp",
+      heroAlt: "Tenue d’été devant le Colisée",
+      detailAlt: "Chemise en lin et jupe à Rome",
+      credit: "WearThere · illustrations générées",
+    },
+  },
   tokyo: {
     winter: DESTINATION_MEDIA.tokyo,
     spring: {
@@ -452,9 +461,9 @@ export const VEHICLE_MEDIA: Record<string, VehicleMedia> = {
     note: "B9 generation body.",
   },
   "peugeot:p21": {
-    src: "/media/autospec/peugeot-308-p21.jpg",
-    alt: "Peugeot 308 III / P21 generation",
-    credit: "Thesupermat · Wikimedia Commons · CC BY-SA 4.0",
+    src: "/signatures/peugeot.webp",
+    alt: "Peugeot 208 II · P21",
+    credit: "AutoSpec · illustration générée",
     note: "P21 generation body used for the 1.2 PureTech identity.",
   },
 };

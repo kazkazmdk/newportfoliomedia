@@ -342,7 +342,7 @@ function legacyDemandToV2(pageId: string, evidence: SearchDemandEvidence): Deman
   return rows;
 }
 
-export function evaluatePageQuality(input: PageQualityInput): QualityResult {
+export function evaluatePageQuality(input: PageQualityInput, asOf = new Date()): QualityResult {
   const reasons: string[] = [];
   const blockers: string[] = [];
   const demand = classifyDemand(input.search_demand);
@@ -601,6 +601,7 @@ export function evaluatePageQuality(input: PageQualityInput): QualityResult {
   const assessment =
     input.demand_assessment ??
     assessDemand({
+      now: asOf,
       pageId: input.page_id ?? input.family,
       queryCluster: input.query_cluster ?? [],
       evidence: demandRows,

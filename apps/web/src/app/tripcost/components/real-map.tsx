@@ -2,14 +2,14 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useId, useRef, useState } from "react";
-import { coordOf, corridorKind, greatCircle } from "./geo";
+import { coordOf, corridorKind, greatCircle, type GeoPoint } from "./geo";
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
 
 function applyTripCostPaint(map: import("maplibre-gl").Map) {
-  const water = "#16324a";
-  const land = "#d9ddd4";
-  const ink = "#0a1628";
+  const water = "#8bcaca";
+  const land = "#fff0d3";
+  const ink = "#003d37";
   const mute = "#6d7b82";
   for (const layer of map.getStyle().layers ?? []) {
     const id = layer.id.toLowerCase();
@@ -19,7 +19,7 @@ function applyTripCostPaint(map: import("maplibre-gl").Map) {
     if (layer.type === "fill") {
       if (id.includes("water")) map.setPaintProperty(layer.id, "fill-color", water);
       else if (id.includes("park") || id.includes("wood") || id.includes("landcover")) {
-        map.setPaintProperty(layer.id, "fill-color", "#c7d0c4");
+        map.setPaintProperty(layer.id, "fill-color", "#aecdaa");
       } else if (id.includes("building")) {
         map.setPaintProperty(layer.id, "fill-color", "#c3c8c3");
         map.setPaintProperty(layer.id, "fill-opacity", 0.35);
@@ -84,6 +84,7 @@ export function RealWorldMap({
     const node = host.current;
     if (!node) return;
     let cancelled = false;
+    const timeout = window.setTimeout(() => setStatus(s => s==="loading" ? "failed" : s), 7500);
     let map: import("maplibre-gl").Map | undefined;
     let ro: ResizeObserver | undefined;
 
@@ -157,6 +158,7 @@ export function RealWorldMap({
 
     return () => {
       cancelled = true;
+      window.clearTimeout(timeout);
       ro?.disconnect();
       map?.remove();
       mapRef.current = null;
@@ -217,21 +219,50 @@ export function RealWorldMap({
       />
       <p id={titleId} className="sr-only">
         {fromName && toName
-          ? `${fromName} to ${toName}. ${corridor.note}`
-          : `TripCost world map. ${corridor.note}`}
+          ? `Trajet de ${fromName} à ${toName}. Tracé indicatif.`
+          : `Carte des liaisons TripCost`}
       </p>
-      {status !== "ready" ? (
+      {status !== "ready" && a && b ? (
+        <LocationSketch a={a} b={b} start={fromName ?? from ?? ""} end={toName ?? to ?? ""} loading={status==="loading"}/>
+      ) : status !== "ready" ? (
         <div className="tc-realmap-state" aria-live="polite">
-          <span>{status === "failed" ? "World map unavailable" : "Loading world map"}</span>
-          {a && b ? (
-            <strong>
-              {fromName ?? from} → {toName ?? to}
-            </strong>
-          ) : (
-            <strong>Western Europe corridors</strong>
-          )}
+          <span>{status === "failed" ? "Carte indisponible" : "Chargement de la carte…"}</span>
+          <strong>Liaisons européennes</strong>
         </div>
       ) : null}
     </div>
   );
+}
+
+function LocationSketch({a,b,start,end,loading}:{
+  a:GeoPoint; b:GeoPoint; start:string; end:string; loading:boolean;
+}){
+  // Equirectangular projection with the standard parallel midway between both cities.
+  const latitude=(a.lat+b.lat)/2;
+  const dx=(b.lon-a.lon)*Math.cos(latitude*Math.PI/180);
+  const dy=a.lat-b.lat;
+  const scale=Math.min(262/Math.max(.0001,Math.abs(dx)),138/Math.max(.0001,Math.abs(dy)));
+  const x=dx*scale/2, y=dy*scale/2;
+  const grid=useId();
+  const length=Math.round(111.195*Math.hypot(dx,dy));
+  return <div className="tc-sketch">
+    <svg viewBox="0 0 400 260" role="img" aria-label={`${start} vers ${end}, environ ${length} km à vol d’oiseau`}>
+      <defs><pattern id={grid} width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#12675e" opacity=".27"/></pattern></defs>
+      <rect width="400" height="260" fill={`url(#${grid})`}/>
+      <g transform="translate(200 130)" fill="#003d37">
+        <path d="M-180 -98l-6 19 6-4 6 4z"/><text x="-180" y="-62" textAnchor="middle" fontSize="13">N</text>
+        <line x1={-x} y1={-y} x2={x} y2={y} stroke="#fff9e8" strokeWidth="9"/>
+        <line x1={-x} y1={-y} x2={x} y2={y} stroke="#c84913" strokeWidth="4" strokeDasharray="9 5"/>
+        {[start,end].map((city,index)=>{
+          const px=index?x:-x, py=index?y:-y;
+          const above=py===0 ? !index : py<0;
+          return <g key={index} transform={`translate(${px} ${py})`}>
+            <circle r="10" stroke="#fff9e8" strokeWidth="4" fill={index?"#ce4c12":"#003d37"}/>
+            <text paintOrder="stroke" stroke="#fef5dd" strokeWidth="4" y={above?-21:33} fontSize={city.length>15 ? 14:18} fontWeight="800" textAnchor={px>58?"end":px< -58?"start":"middle"}>{city}</text>
+          </g>;
+        })}
+      </g>
+    </svg>
+    <p aria-live="polite"><strong>≈ {length.toLocaleString("fr-FR")} km à vol d’oiseau</strong><br/>{loading ? "Chargement de la carte…" : "Schéma géographique · fond de carte indisponible"}</p>
+  </div>;
 }

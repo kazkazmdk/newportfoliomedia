@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import {
   createConsent,
@@ -17,19 +18,20 @@ function persistConsent(consent: ConsentPreferences) {
   window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: consent }));
 }
 
-export function CookieSettingsButton({ className = "" }: { className?: string }) {
+export function CookieSettingsButton({ className = "", label = "Cookie settings" }: { className?: string; label?: string }) {
   return (
     <button
       type="button"
       className={className}
       onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}
     >
-      Cookie settings
+      {label}
     </button>
   );
 }
 
 export function CookieConsent() {
+  const fr = /^\/(?:embed\/)?(fixcode|autospec|wearthere|chargematch|tripcost)(?:\/|$)/.test(usePathname());
   const [consent, setConsent] = useState<ConsentPreferences | null | undefined>(undefined);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [analytics, setAnalytics] = useState(false);
@@ -63,20 +65,20 @@ export function CookieConsent() {
   return (
     <>
       {consent === null && !settingsOpen ? (
-        <section className="cookie-banner" aria-label="Cookie notice">
+        <section className="cookie-banner" lang={fr ? "fr" : "en"} aria-label={fr ? "Choix des cookies" : "Cookie notice"}>
           <p className="cookie-title">
-            Essential cookies only by default.{" "}
-            <Link href="/cookies">Details</Link>
+            {fr ? "Seuls les cookies essentiels sont actifs par défaut." : "Essential cookies only by default."}{" "}
+            <Link href="/cookies">{fr ? "Détails" : "Details"}</Link>
           </p>
           <div className="cookie-actions">
             <button type="button" className="cookie-button secondary" onClick={() => choose({ analytics: false, preferences: false })}>
-              Reject optional
+              {fr ? "Tout refuser" : "Reject optional"}
             </button>
             <button type="button" className="cookie-button secondary" onClick={openSettings}>
-              Customize
+              {fr ? "Personnaliser" : "Customize"}
             </button>
             <button type="button" className="cookie-button primary" onClick={() => choose({ analytics: true, preferences: true })}>
-              Accept optional
+              {fr ? "Tout accepter" : "Accept optional"}
             </button>
           </div>
         </section>
@@ -86,14 +88,14 @@ export function CookieConsent() {
         <div className="cookie-dialog-backdrop" role="presentation" onMouseDown={(event) => {
           if (event.target === event.currentTarget && consent) setSettingsOpen(false);
         }}>
-          <section className="cookie-dialog" role="dialog" aria-modal="true" aria-labelledby="cookie-settings-title">
+          <section className="cookie-dialog" lang={fr ? "fr" : "en"} role="dialog" aria-modal="true" aria-labelledby="cookie-settings-title">
             <div className="cookie-dialog-head">
               <div>
-                <p className="cookie-eyebrow">Privacy controls</p>
-                <h2 id="cookie-settings-title">Cookie settings</h2>
+                <p className="cookie-eyebrow">{fr ? "Confidentialité" : "Privacy controls"}</p>
+                <h2 id="cookie-settings-title">{fr ? "Gérer les cookies" : "Cookie settings"}</h2>
               </div>
               {consent ? (
-                <button type="button" className="cookie-close" aria-label="Close cookie settings" onClick={() => setSettingsOpen(false)}>
+                <button type="button" className="cookie-close" aria-label={fr ? "Fermer les réglages" : "Close cookie settings"} onClick={() => setSettingsOpen(false)}>
                   ×
                 </button>
               ) : null}
@@ -101,37 +103,38 @@ export function CookieConsent() {
 
             <div className="cookie-option">
               <div>
-                <h3>Essential</h3>
-                <p>Stores your consent choice for 180 days. The products work without optional cookies.</p>
+                <h3>{fr ? "Essentiels" : "Essential"}</h3>
+                <p>{fr ? "Votre choix est conservé pendant 180 jours. Le site fonctionne sans cookies facultatifs." : "Stores your consent choice for 180 days. The products work without optional cookies."}</p>
               </div>
-              <span className="cookie-always">Always on</span>
+              <span className="cookie-always">{fr ? "Toujours actifs" : "Always on"}</span>
             </div>
 
             <label className="cookie-option">
               <span>
-                <strong>Preferences</strong>
-                <small>Allows future convenience settings to persist between visits.</small>
+                <strong>{fr ? "Préférences" : "Preferences"}</strong>
+                <small>{fr ? "Permet de garder vos réglages d’une visite à l’autre." : "Allows future convenience settings to persist between visits."}</small>
               </span>
               <input type="checkbox" checked={preferences} onChange={(event) => setPreferences(event.target.checked)} />
             </label>
 
             <label className="cookie-option">
               <span>
-                <strong>Analytics</strong>
-                <small>Allows privacy-respecting product analytics when a provider is configured. No advertising cookies.</small>
+                <strong>{fr ? "Mesure d’audience" : "Analytics"}</strong>
+                <small>{fr ? "Permet de mesurer l’utilisation du site si un service est configuré. Aucun cookie publicitaire." : "Allows privacy-respecting product analytics when a provider is configured. No advertising cookies."}</small>
               </span>
               <input type="checkbox" checked={analytics} onChange={(event) => setAnalytics(event.target.checked)} />
             </label>
 
             <p className="cookie-dialog-note">
-              Consent does not make the sites public or indexable. Read our <Link href="/privacy">privacy notice</Link>.
+              {fr ? <>Consulter notre <Link href="/privacy">politique de confidentialité</Link>.</>
+                : <>Consent does not make the sites public or indexable. Read our <Link href="/privacy">privacy notice</Link>.</>}
             </p>
             <div className="cookie-actions">
               <button type="button" className="cookie-button secondary" onClick={() => choose({ analytics: false, preferences: false })}>
-                Reject optional
+                {fr ? "Tout refuser" : "Reject optional"}
               </button>
               <button type="button" className="cookie-button primary" onClick={() => choose({ analytics, preferences })}>
-                Save choices
+                {fr ? "Enregistrer mes choix" : "Save choices"}
               </button>
             </div>
           </section>

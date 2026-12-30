@@ -56,12 +56,12 @@ export function detectStopUse(text: string): boolean {
 }
 
 export function getError(brand: string, appliance: string, code: string) {
-  const codeNorm = code.toLowerCase().replace(/-error$/, "");
+  const codeNorm = code.trim().toLowerCase().replace(/-error$/, "").replace(/\s+/g,"");
   return ALL_ERRORS.find(
     (item) =>
       item.brand_slug === brand.toLowerCase() &&
       item.appliance_slug === appliance.toLowerCase() &&
-      item.code.toLowerCase() === codeNorm,
+      item.code.toLowerCase().replace(/\s+/g,"") === codeNorm,
   );
 }
 
@@ -177,7 +177,8 @@ export function diagnose(
     return SAFETY_RANK[cause.safety] > SAFETY_RANK[max] ? cause.safety : max;
   }, "SAFE_USER_CHECK");
   const hitStop = node.kind === "STOP" || node.id === "stop" || node.id === "technician";
-  const self_service_blocked = hitStop;
+  const protectedCase = profile.brand_slug==="bosch" && profile.appliance_slug==="dishwasher" && "code" in profile && profile.code==="E15";
+  const self_service_blocked = hitStop || protectedCase || (profile.questions.length===0 && causes.length>0 && causes.every(isBlocked));
   const stop_boundary = self_service_blocked
     ? tree.boundaries.find((b) => b.blocksSelfService)?.text ?? "Stop self-service. Book a technician."
     : safety_ceiling === "STOP_USE"

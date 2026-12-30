@@ -10,7 +10,7 @@ export const ERROR_FAMILIES: ErrorFamilyRule[] = [
   { brand_slug: "samsung", appliance_slug: "washer", canonical: "4E", aliases: ["4C"] },
   { brand_slug: "samsung", appliance_slug: "washer", canonical: "5E", aliases: ["5C"] },
   { brand_slug: "samsung", appliance_slug: "washer", canonical: "OE", aliases: ["0E"] },
-  { brand_slug: "samsung", appliance_slug: "washer", canonical: "UE", aliases: ["Ub", "UC"] },
+  { brand_slug: "samsung", appliance_slug: "washer", canonical: "UE", aliases: ["Ub"] },
   { brand_slug: "samsung", appliance_slug: "dishwasher", canonical: "4E", aliases: ["4C"] },
   { brand_slug: "samsung", appliance_slug: "dishwasher", canonical: "5E", aliases: ["5C"] },
   { brand_slug: "bosch", appliance_slug: "washer", canonical: "F17", aliases: ["E17"] },

@@ -1,8 +1,8 @@
 "use client";
 
-import { VEHICLES, vehicleUrl } from "@penta/autospec";
+import { getVehicle, vehicleUrl } from "@penta/autospec";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 export function AutospecHeader() {
@@ -10,12 +10,13 @@ export function AutospecHeader() {
   const [open, setOpen] = useState(false);
   const parts = pathname.split("/").filter(Boolean);
   const onVehicle = parts[0] === "autospec" && parts.length >= 5;
-  const current = VEHICLES.find((vehicle) =>
-    vehicle.make_slug === parts[1] &&
-    vehicle.model_slug === parts[2] &&
-    vehicle.generation_slug === parts[3] &&
-    vehicle.variant_slug === parts[4],
-  ) ?? VEHICLES[0];
+  const query = useSearchParams();
+  const current = parts[1] === "garage"
+    ? getVehicle(query.get("make") ?? "bmw", query.get("model") ?? "3-series", query.get("gen") ?? "g20", query.get("var") ?? "320d-b47")
+    : getVehicle(parts[1], parts[2], parts[3], parts[4]);
+  const garage = current
+    ? "/autospec/garage?" + new URLSearchParams({ make: current.make_slug, model: current.model_slug, gen: current.generation_slug, var: current.variant_slug })
+    : "/autospec/garage";
 
   return (
     <header className="as-bay">
@@ -24,7 +25,7 @@ export function AutospecHeader() {
       </Link>
       <div className="as-bay-vehicle" data-live={onVehicle ? "true" : "false"}>
         <span>Active vehicle</span>
-        <strong>{current ? `${current.make} ${current.variant}` : "Identify the vehicle"}</strong>
+        <strong>{current ? `${current.make} ${current.model} ${current.variant}` : "Identify the vehicle"}</strong>
         <small>{current ? `${current.generation} · ${current.engine_code}` : "No identity selected"}</small>
       </div>
       <nav className={`as-bay-systems ${open ? "is-open" : ""}`} aria-label="AutoSpec systems">
@@ -33,7 +34,7 @@ export function AutospecHeader() {
         <Link href={current ? `${vehicleUrl(current)}/maintenance` : "/autospec/garage"} onClick={() => setOpen(false)}>Maintenance</Link>
         <Link href="/autospec" onClick={() => setOpen(false)}>Compare</Link>
       </nav>
-      <Link href="/autospec/garage" className="as-bay-garage">Garage</Link>
+      <Link href={garage} className="as-bay-garage">Garage</Link>
       <button type="button" className="as-bay-menu" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
         Menu
       </button>

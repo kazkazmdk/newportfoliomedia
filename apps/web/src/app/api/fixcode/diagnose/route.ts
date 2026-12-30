@@ -39,6 +39,7 @@ export async function POST(request: Request) {
     next_question: result.next_question
       ? { id: result.next_question.id, text: result.next_question.text, why: result.next_question.why }
       : null,
+    self_service_blocked: result.self_service_blocked,
     risk: result.safety_ceiling,
     confidence: result.confidence_level,
     rule_version: result.rule_version,

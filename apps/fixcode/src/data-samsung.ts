@@ -660,7 +660,7 @@ export const ERRORS: ErrorProfile[] = [
   ),
   samsungWasher(
     "LE",
-    "Leak detected by the base moisture sensor (on models with Aqua Stop / leak sensor).",
+    "Low water level detected. Check for possible leaks.",
     [
       cause({
         id: "filter",

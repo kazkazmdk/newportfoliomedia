@@ -2,6 +2,9 @@ import { provenance } from "@penta/data-provenance";
 import type { DiagnosticQuestion, ErrorProfile, FixCause, SymptomProfile } from "./types";
 
 export type FaultFamily =
+  | "low_water"
+  | "controls"
+  | "temperature_inlet"
   | "fill"
   | "drain"
   | "unbalance"
@@ -13,6 +16,8 @@ export type FaultFamily =
   | "motor"
   | "suds"
   | "power"
+  | "electrical_alert"
+  | "communication_alert"
   | "level_sensor"
   | "dryer_air"
   | "dryer_heat"
@@ -42,6 +47,21 @@ export const FAMILIES: Record<
   FaultFamily,
   { causes: FixCause[]; questions: (prefix: string) => DiagnosticQuestion[]; symptoms: string[] }
 > = {
+  low_water:{
+    symptoms:[],
+    causes:[C({id:"drain-position",name:"Drain hose position or possible leak",prior:1,summary:"Samsung flags a low water level. Check the installation against the model handbook.",difficulty:4,time_minutes:0,safety:"PROFESSIONAL_ONLY",blocked_reason:"Possible leak",fix:"Contact the manufacturer."})],
+    questions:()=>[],
+  },
+  controls: {
+    symptoms: [],
+    causes:[C({id:"control",name:"Control button",prior:1,summary:"Button issue.",difficulty:4,time_minutes:0,safety:"PROFESSIONAL_ONLY",blocked_reason:"Control panel",fix:"Contact the manufacturer."})],
+    questions:()=>[],
+  },
+  temperature_inlet: {
+    symptoms: [],
+    causes:[C({id:"inlet",name:"Water inlet temperature",prior:1,summary:"Verify the water supply specification for the model.",difficulty:4,time_minutes:0,safety:"PROFESSIONAL_ONLY",blocked_reason:"Inlet connection",fix:"Have the inlet checked."})],
+    questions:()=>[],
+  },
   fill: {
     symptoms: ["not-filling", "takes-too-long-to-fill"],
     causes: [
@@ -196,10 +216,20 @@ export const FAMILIES: Record<
       ]),
     ],
   },
+  electrical_alert: {
+    symptoms: [],
+    causes: [C({id:"supply",name:"Electrical supply and appliance",prior:1,summary:"The code alone does not isolate a component.",difficulty:5,time_minutes:0,safety:"PROFESSIONAL_ONLY",blocked_reason:"Electrical hazard.",fix:"Leave the washer off and have the power supply and machine checked by a qualified professional."})],
+    questions: () => [],
+  },
+  communication_alert: {
+    symptoms: [],
+    causes: [C({id:"communication",name:"Electronic communication",prior:1,summary:"The code alone does not identify a faulty board.",difficulty:5,time_minutes:0,safety:"PROFESSIONAL_ONLY",blocked_reason:"Internal wiring.",fix:"Have a technician check the connection between control modules."})],
+    questions: () => [],
+  },
   power: {
     symptoms: ["wont-start"],
     causes: [
-      C({ id: "supply", name: "Supply / plug / RCD", prior: 0.45, summary: "No power at the outlet.", difficulty: 1, time_minutes: 5, safety: "SAFE_USER_CHECK", fix: "Try another outlet. Reset the RCD. Do not open the mains filter." }),
+      C({ id: "supply", name: "Supply / plug / RCD", prior: 0.45, summary: "No power at the outlet.", difficulty: 1, time_minutes: 5, safety: "SAFE_USER_CHECK", fix: "Report any interruption noticed elsewhere. Do not test outlets or reset a tripped circuit." }),
       C({ id: "filter", name: "Noise filter / inlet", prior: 0.25, summary: "Dead with a live outlet.", difficulty: 5, time_minutes: 50, safety: "PROFESSIONAL_ONLY", blocked_reason: "Mains inlet.", fix: "Technician test of the filter and board." }),
       C({ id: "board", name: "Control / display", prior: 0.3, summary: "Board not booting.", difficulty: 5, time_minutes: 70, safety: "PROFESSIONAL_ONLY", blocked_reason: "Live board.", fix: "Professional board diagnosis." }),
     ],
@@ -269,17 +299,12 @@ export const FAMILIES: Record<
   aquastop: {
     symptoms: ["leaking", "will-not-start"],
     causes: [
-      C({ id: "spray", name: "Overfoaming / water in the base", prior: 0.22, summary: "Too much detergent or spray into the float tray.", difficulty: 2, time_minutes: 30, tools: ["towel"], safety: "SAFE_USER_CHECK", fix: "Bail the base, dry the float, run without extra detergent." }),
-      C({ id: "hose", name: "Internal hose or sump leak", prior: 0.33, summary: "Water reached the base float.", difficulty: 4, time_minutes: 80, safety: "CAUTION", fix: "Inspect sump and hoses after isolating power and water." }),
-      C({ id: "inlet", name: "AquaStop inlet hose", prior: 0.25, summary: "Double-walled hose has taken water into its jacket.", difficulty: 2, time_minutes: 25, cost_eur_min: 35, cost_eur_max: 80, safety: "SAFE_USER_CHECK", fix: "Replace the AquaStop hose. Do not bypass the valve." }),
-      C({ id: "float", name: "Float stuck up", prior: 0.2, summary: "Base is dry but the float never dropped.", difficulty: 2, time_minutes: 20, safety: "SAFE_USER_CHECK", fix: "Free the float and dry thoroughly." }),
+      C({ id: "spray", name: "Overfoaming / water in the base", prior: 0.22, summary: "Too much detergent or spray into the float tray.", difficulty: 2, time_minutes: 0, tools: [], safety: "STOP_USE", fix: "Stop using the appliance. If safe, turn off the water supply and contact service." }),
+      C({ id: "hose", name: "Internal hose or sump leak", prior: 0.33, summary: "Water reached the base float.", difficulty: 4, time_minutes: 0, safety: "STOP_USE", fix: "Stop using the appliance. If safe, turn off the water supply and contact service." }),
+      C({ id: "inlet", name: "AquaStop inlet hose", prior: 0.25, summary: "Double-walled hose has taken water into its jacket.", difficulty: 2, time_minutes: 0, cost_eur_min: 0, cost_eur_max: 0, safety: "STOP_USE", fix: "Stop using the appliance. If safe, turn off the water supply and contact service." }),
+      C({ id: "float", name: "Float stuck up", prior: 0.2, summary: "Base is dry but the float never dropped.", difficulty: 2, time_minutes: 0, safety: "STOP_USE", fix: "Stop using the appliance. If safe, turn off the water supply and contact service." }),
     ],
-    questions: (p) => [
-      Q(`${p}-base`, "Is there water in the base when you tilt the kick plate?", "Dry vs wet base splits false trip from active leak.", [
-        { id: "yes", label: "Base is wet", likelihoods: { spray: 0.5, hose: 0.8, inlet: 0.6, float: 0.15 } },
-        { id: "no", label: "Base looks dry", likelihoods: { spray: 0.2, hose: 0.15, inlet: 0.25, float: 0.85 } },
-      ]),
-    ],
+    questions: () => [],
   },
   dw_drain: {
     symptoms: ["not-draining", "standing-water"],

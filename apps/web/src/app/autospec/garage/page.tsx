@@ -1,17 +1,17 @@
+import {searchCopy} from "@/app/autospec/search";
 import { Suspense } from "react";
 import { pageMeta } from "@/lib/seo";
 import { GarageApp } from "../garage-app";
 
 export const metadata = pageMeta({
-  title: "My Garage — AutoSpec",
-  description: "Private vehicle profile.",
+  ...searchCopy("/autospec/garage"),
   canonical: "/autospec/garage",
   noindex: true,
 });
 
 export default function GaragePage() {
   return (
-    <Suspense fallback={<p>Loading garage…</p>}>
+    <Suspense fallback={<p>Ouverture du garage…</p>}>
       <GarageApp />
     </Suspense>
   );

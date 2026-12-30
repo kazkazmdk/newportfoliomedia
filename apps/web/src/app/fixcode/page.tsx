@@ -1,12 +1,15 @@
+import {searchCopy} from "@/app/fixcode/search";
+import { MotionGuide } from "@/components/edition/motion-guide";
+import { fr } from "./french";
 import Link from "next/link";
-import { APPLIANCES, ALL_ERRORS, BRANDS } from "@penta/fixcode";
+import { ALL_ERRORS, BRANDS } from "@penta/fixcode";
+import { Collection } from "@/components/edition/collection";
 import { pageMeta } from "@/lib/seo";
-import { ViewportScene } from "@/components/creative";
+import { Photo } from "@/components/edition/photo";
 import { HomeScanner } from "./components/home-scanner";
 
 export const metadata = pageMeta({
-  title: "FixCode — What's wrong?",
-  description: "Enter a confirmed appliance error code or symptom. Get an evidence-scoped diagnosis with risk and likely cost.",
+  ...searchCopy("/fixcode"),
   canonical: "/fixcode",
 });
 
@@ -15,49 +18,24 @@ export default function FixcodeHome() {
   return (
     <main>
       <HomeScanner />
-      <ViewportScene className="fc-scene fc-index-scene" id="code-index">
-        <p className="fc-kicker">Diagnostic atlas</p>
-        <h2 className="mt-5 max-w-2xl text-4xl leading-none">Codes already on file.</h2>
-        <ol className="fc-atlas">
-          {popular.map((item) => (
-            <li key={item.id}>
-              <Link href={`/fixcode/${item.brand_slug}/${item.appliance_slug}/${item.code_slug}`}>
-                <b className="fixcode-mono">{item.code}</b>
-                <span>{item.brand} {item.appliance}</span>
-                <small>{item.meaning}</small>
-              </Link>
-            </li>
-          ))}
-        </ol>
-      </ViewportScene>
-      <ViewportScene className="fc-scene" id="appliance-index">
-        <p className="fc-kicker">Equipment families</p>
-        <ul className="fc-family-list">
-          {APPLIANCES.map((item) => {
-            const entry = ALL_ERRORS.find((error) => error.appliance_slug === item.slug);
-            return (
-              <li key={item.slug}>
-                {entry ? (
-                  <Link href={`/fixcode/${entry.brand_slug}/${entry.appliance_slug}`}>
-                    <strong>{item.name}</strong>
-                    <span>{item.blurb}</span>
-                  </Link>
-                ) : (
-                  <span>
-                    <strong>{item.name}</strong>
-                    <em>No published tree</em>
-                  </span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-        <ul className="fc-brand-links" aria-label="Covered brands">
-          {BRANDS.map((brand) => (
-            <li key={brand.slug}><Link href={`/fixcode/${brand.slug}`}>{brand.name}</Link></li>
-          ))}
-        </ul>
-      </ViewportScene>
-    </main>
+      <MotionGuide site="fixcode" circuit="inlet" next={{href:"#verification",label:"Revenir à ma vérification"}}/>
+      <div className="ed-directory">
+        <details id="code-index">
+          <summary>Chercher un code affiché</summary>
+          <nav>{popular.map(e => <Link key={e.id} href={`/fixcode/${e.brand_slug}/${e.appliance_slug}/${e.code_slug}`}>{e.brand} · {fr(e.appliance_slug)} · {e.code}</Link>)}</nav>
+        </details>
+        <details id="appliance-index">
+          <summary>Guides par marque</summary>
+          <nav>{BRANDS.map(b => <Link key={b.slug} href={`/fixcode/${b.slug}`}>{b.name}</Link>)}</nav>
+        </details>
+      </div>
+    <Collection site="fixcode"/>
+    <section className="fc-reperes">
+      <div><h2>4C est le code. Et le modèle ?</h2>
+      <p>Sur un lave-linge à hublot, cherchez l’étiquette sur le pourtour de la porte. Sur un modèle à chargement par le haut, regardez sous le couvercle.</p>
+      <p>Le code apparaît sur l’écran. La référence du modèle est imprimée sur l’étiquette, souvent après « Model ». Si elle est hors de portée, regardez sur la facture.</p></div>
+      <figure><Photo id="fix-11" caption="Ouverture frontale · Tambour Bosch"/></figure>
+      <figure><Photo id="fixfr-30" caption="Ouverture par le haut"/></figure>
+    </section></main>
   );
 }

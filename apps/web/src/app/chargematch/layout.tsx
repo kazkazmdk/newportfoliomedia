@@ -1,17 +1,7 @@
-import { IBM_Plex_Mono, Space_Grotesk } from "next/font/google";
-import { ChargematchFooter } from "./components/footer";
-import { ChargematchHeader } from "./components/header";
-import "./chargematch.css";
+import { ProductFrame } from "@/components/edition";
+import "./home.css";
+import "./inside.css";
 
-const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-cm-mono" });
-const sans = Space_Grotesk({ subsets: ["latin"], variable: "--font-cm-sans" });
-
-export default function ChargematchLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <div className={`${mono.variable} ${sans.variable} ${sans.className} chargematch min-h-screen`}>
-      <ChargematchHeader />
-      {children}
-      <ChargematchFooter />
-    </div>
-  );
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return <ProductFrame site="chargematch">{children}</ProductFrame>;
 }

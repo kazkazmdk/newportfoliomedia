@@ -15,5 +15,5 @@ export async function POST(request: Request) {
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: parsed.status });
   const route = getRoute(parsed.value.origin ?? "", parsed.value.destination ?? "");
   if (!route) return NextResponse.json({ error: "unknown_route" }, { status: 404 });
-  return NextResponse.json(compareRoute(route, parsed.value.travellers ?? 1, parsed.value.true_cost ?? false));
+  return NextResponse.json(compareRoute(route, parsed.value.travellers ?? 2, parsed.value.true_cost ?? false));
 }

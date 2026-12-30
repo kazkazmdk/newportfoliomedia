@@ -157,6 +157,7 @@ export type RouteRecord = {
   rideshare_eur: number;
   costs?: RouteCosts;
   compare_only?: boolean;
+  reverse_estimate?: boolean;
 };
 
 export const CORE_PLACES: Place[] = [
@@ -372,14 +373,31 @@ function uniqueRoutes(rows: RouteRecord[]): RouteRecord[] {
   return [...map.values()];
 }
 
+// Timetable snapshots, not live routing. On-board times are averages per direction.
+export const RAIL_SOURCES:Record<string,{minutes:number;fastest:number;checkin:number;url:string;consulted?:string}>={
+  "paris-marseille":{minutes:218,fastest:184,checkin:0,url:"https://www.sncf-connect.com/train/trajet/paris/marseille",consulted:"2026-12-27"},
+  "paris-lille":{minutes:73,fastest:56,checkin:0,url:"https://www.sncf-connect.com/train/trajet/paris/lille"},
+  "lille-paris":{minutes:81,fastest:52,checkin:0,url:"https://www.sncf-connect.com/train/horaires/lille/paris"},
+  "paris-lyon":{minutes:154,fastest:103,checkin:0,url:"https://www.sncf-connect.com/train/trajet/paris/lyon"},
+  "lyon-paris":{minutes:155,fastest:104,checkin:0,url:"https://www.sncf-connect.com/train/trajet/lyon/paris"},
+  "paris-london":{minutes:140,fastest:138,checkin:90,url:"https://www.sncf-connect.com/train/trajet/paris/londres"},
+  "london-paris":{minutes:141,fastest:138,checkin:75,url:"https://www.sncf-connect.com/train/trajet/londres/paris"}
+};
+export const railSource=(route:RouteRecord)=>RAIL_SOURCES[route.from.slug+"-"+route.to.slug];
 const SEEDED_ROUTES = uniqueRoutes([...CORE_ROUTES, ...moreRoutes(PLACES)]);
 export const ROUTES: RouteRecord[] = uniqueRoutes([
   ...SEEDED_ROUTES,
-  ...scaleCorridors(new Set(SEEDED_ROUTES.map((row) => row.id))).map((row) => ({
-    ...row,
-    compare_only: true,
-  })),
-]);
+  ...scaleCorridors(new Set(SEEDED_ROUTES.map((row) => row.id))).map((row) => {
+    const reverse = SEEDED_ROUTES.find(r => r.from.slug === row.to.slug && r.to.slug === row.from.slug);
+    if (!reverse) return { ...row, compare_only: true };
+    // Preserve identity and demand. Use the same transport assumptions in both directions.
+    return { ...reverse, from: row.from, to: row.to, id: row.id, demand: row.demand,
+      compare_only: true, reverse_estimate: true };
+  }),
+]).map(route=>{
+  const timetable=railSource(route);
+  return timetable ? {...route,train_minutes:timetable.minutes} : route;
+});
 
 export type ProviderMeta = {
   id: string;
@@ -500,12 +518,13 @@ export function compareRoute(
     },
     {
       mode: "train",
-      cash_eur: round(route.train_eur_pp * travellers),
-      true_eur: round(route.train_eur_pp * travellers),
-      minutes_door: route.train_minutes + 40,
+      cash_eur: Math.round(route.train_eur_pp * 100) * travellers / 100,
+      true_eur: Math.round(route.train_eur_pp * 100) * travellers / 100,
+      minutes_door: route.train_minutes + 40 + (railSource(route)?.checkin??0),
       minutes_in_vehicle: route.train_minutes,
-      per_person_cash: round(route.train_eur_pp),
+      per_person_cash: Math.round(route.train_eur_pp * 100) / 100,
       assumptions: [
+        ...(railSource(route) ? [`SNCF Connect ${railSource(route).consulted??"2026-12-26"} · ${railSource(route).minutes} min on average · ${railSource(route).url}`,`Access 40 min, station checks ${railSource(route).checkin} min per leg.`] : []),
         `Train ${route.train_eur_pp} €/person — ${costLabel(costs.train.evidence)}. Not a live ticket.`,
       ],
       confidence: "MEDIUM",
